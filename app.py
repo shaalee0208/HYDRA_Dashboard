@@ -16,16 +16,56 @@ st.set_page_config(
 )
 
 
+
 # =====================================
-# HYDRA THEME-FRIENDLY DESIGN
+# HYDRA AQUA GREEN GRADIENT DESIGN
 # =====================================
 
 st.markdown("""
 <style>
 
+/* Main Background */
+
 .stApp {
-    background-color: var(--background-color);
-    color: var(--text-color);
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(167, 243, 208, 0.45),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 90% 85%,
+            rgba(103, 232, 249, 0.30),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #F0FDF8 0%,
+            #E6F7F2 50%,
+            #E0F2FE 100%
+        );
+
+    color: #174D43;
+}
+
+/* Main Content */
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+/* Dashboard Headings */
+
+h1, h2, h3 {
+    color: #174D43 !important;
+    font-weight: 700 !important;
+}
+
+/* Header Styling */
+
+.stApp h1 {
+    letter-spacing: -1px;
 }
 
 /* Floating Water Bubbles */
@@ -38,10 +78,8 @@ st.markdown("""
     top: 15%;
     left: 8%;
     border-radius: 50%;
-    background: rgba(56, 189, 248, 0.07);
-    box-shadow:
-        0 0 40px rgba(56, 189, 248, 0.10),
-        inset 0 0 25px rgba(56, 189, 248, 0.05);
+    background: rgba(45, 212, 191, 0.08);
+    box-shadow: 0 0 40px rgba(45, 212, 191, 0.10);
     animation: bubbleFloat 8s ease-in-out infinite;
     pointer-events: none;
     z-index: 0;
@@ -50,43 +88,44 @@ st.markdown("""
 .stApp::after {
     content: "";
     position: fixed;
-    width: 110px;
-    height: 110px;
+    width: 120px;
+    height: 120px;
     bottom: 12%;
     right: 10%;
     border-radius: 50%;
-    background: rgba(45, 212, 191, 0.08);
-    box-shadow:
-        0 0 35px rgba(45, 212, 191, 0.12),
-        inset 0 0 20px rgba(45, 212, 191, 0.05);
+    background: rgba(56, 189, 248, 0.08);
+    box-shadow: 0 0 35px rgba(56, 189, 248, 0.12);
     animation: bubbleFloat 10s ease-in-out infinite reverse;
     pointer-events: none;
     z-index: 0;
 }
 
-/* Sensor Cards */
+/* Sensor Metric Cards */
 
 div[data-testid="stHorizontalBlock"] div[data-testid="stMetric"] {
-    background: var(--secondary-background-color);
-    color: var(--text-color);
-    border: 1px solid rgba(128, 128, 128, 0.25);
-    border-radius: 15px;
-    padding: 20px 15px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.3s ease;
+    background: rgba(255, 255, 255, 0.88);
+    color: #174D43;
+    border: 1px solid rgba(45, 130, 110, 0.15);
+    border-radius: 18px;
+    padding: 22px 18px;
+    box-shadow: 0 6px 20px rgba(23, 77, 67, 0.08);
+    transition: all 0.3s ease;
 }
 
 div[data-testid="stHorizontalBlock"] div[data-testid="stMetric"]:hover {
     transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(23, 77, 67, 0.13);
 }
+
+/* Metric Text */
 
 [data-testid="stMetricLabel"],
 [data-testid="stMetricValue"],
 [data-testid="stMetricDelta"] {
-    color: var(--text-color) !important;
+    color: #174D43 !important;
 }
 
-/* Sensor Card Accent Colours */
+/* Metric Card Accent Colours */
 
 div[data-testid="stHorizontalBlock"] > div:nth-child(1)
 [data-testid="stMetric"] {
@@ -96,6 +135,42 @@ div[data-testid="stHorizontalBlock"] > div:nth-child(1)
 div[data-testid="stHorizontalBlock"] > div:nth-child(2)
 [data-testid="stMetric"] {
     border-left: 5px solid #34D399;
+}
+
+/* Dataframe */
+
+[data-testid="stDataFrame"] {
+    background: rgba(255, 255, 255, 0.90);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+/* Alert Boxes */
+
+[data-testid="stAlert"] {
+    border-radius: 14px;
+}
+
+/* Buttons */
+
+.stButton > button {
+    background: #174D43;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    transition: 0.3s ease;
+}
+
+.stButton > button:hover {
+    background: #237563;
+    color: white;
+    border: none;
+}
+
+/* Divider */
+
+hr {
+    border-color: rgba(23, 77, 67, 0.15);
 }
 
 /* Bubble Animation */
@@ -112,6 +187,7 @@ div[data-testid="stHorizontalBlock"] > div:nth-child(2)
 
 </style>
 """, unsafe_allow_html=True)
+
 
 
 # =====================================
