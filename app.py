@@ -7,238 +7,337 @@ import joblib
 from pathlib import Path
 
 
-# =====================================
+# ==========================================
 # PAGE CONFIGURATION
-# =====================================
+# ==========================================
 
 st.set_page_config(
-    page_title="HYDRA Dashboard",
+    page_title="HYDRA | PhotoCycle Dashboard",
     page_icon="💧",
     layout="wide"
 )
 
 
-# =====================================
-# HYDRA DARK AQUA-GREEN THEME
-# =====================================
+# ==========================================
+# THEME SELECTION
+# ==========================================
+
+if "hydra_theme" not in st.session_state:
+    st.session_state.hydra_theme = "Dark"
 
 st.markdown("""
 <style>
-
-/* MAIN BACKGROUND */
-
-.stApp {
-    background:
-        radial-gradient(circle at 10% 10%,
-        rgba(20, 83, 70, 0.30), transparent 35%),
-        radial-gradient(circle at 90% 85%,
-        rgba(14, 116, 144, 0.20), transparent 35%),
-        linear-gradient(135deg, #101D1B, #142B29 55%, #132B38);
-
-    color: #E2F5EF;
+/* Theme toggle container */
+div[data-testid="stSegmentedControl"] {
+    max-width: 420px;
 }
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown("### 🎨 PhotoCycle Theme")
+
+theme_choice = st.segmented_control(
+    "Choose dashboard appearance",
+    options=["Light", "Dark"],
+    format_func=lambda x: (
+        "☀️ DayMist" if x == "Light"
+        else "🌙 ChlorophyllGlow"
+    ),
+    default=st.session_state.hydra_theme,
+    key="theme_selector"
+)
+
+if theme_choice is not None:
+    st.session_state.hydra_theme = theme_choice
+
+THEME = st.session_state.hydra_theme
+
+
+# ==========================================
+# THEME COLOUR TOKENS
+# ==========================================
+
+if THEME == "Light":
+
+    BG = "#F3F7F5"
+    CARD = "rgba(255,255,255,0.88)"
+    CARD_SOLID = "#FFFFFF"
+    PRIMARY = "#059669"
+    SECONDARY = "#0891B2"
+    TEXT = "#0F2922"
+    MUTED = "#64776F"
+    BORDER = "#D5E5DF"
+    GRID = "#DCE9E3"
+    ALERT = "#F59E0B"
+    SURFACE = "#E8F2ED"
+
+    GRADIENT = """
+        radial-gradient(circle at 10% 10%,
+        rgba(167,243,208,0.45), transparent 35%),
+        radial-gradient(circle at 90% 85%,
+        rgba(186,230,253,0.40), transparent 35%),
+        linear-gradient(135deg,#F3F7F5,#E6F4F8)
+    """
+
+    PLOT_BG = "#FFFFFF"
+    PAPER_BG = "#F3F7F5"
+
+else:
+
+    BG = "#081210"
+    CARD = "rgba(15,32,28,0.82)"
+    CARD_SOLID = "#0F201C"
+    PRIMARY = "#34D399"
+    SECONDARY = "#0891B2"
+    TEXT = "#ECFDF5"
+    MUTED = "#A7BDB5"
+    BORDER = "rgba(52,211,153,0.20)"
+    GRID = "#29443A"
+    ALERT = "#FB923C"
+    SURFACE = "#142B24"
+
+    GRADIENT = """
+        radial-gradient(circle at 10% 10%,
+        rgba(13,43,36,0.80), transparent 38%),
+        radial-gradient(circle at 90% 85%,
+        rgba(10,31,40,0.80), transparent 40%),
+        linear-gradient(135deg,#081210,#0A1F18)
+    """
+
+    PLOT_BG = "#0F201C"
+    PAPER_BG = "#081210"
+
+
+# ==========================================
+# APPLY GLOBAL CSS
+# ==========================================
+
+st.markdown(f"""
+<style>
+
+/* GLOBAL BACKGROUND */
+
+.stApp {{
+    background: {GRADIENT};
+    color: {TEXT};
+}}
 
 /* MAIN CONTENT */
 
-.block-container {
+.block-container {{
     padding-top: 2rem;
     padding-bottom: 3rem;
-}
+}}
 
-/* HEADINGS */
+/* TEXT */
 
-h1, h2, h3, h4 {
-    color: #F1F8F5 !important;
-}
+h1, h2, h3, h4, h5 {{
+    color: {TEXT} !important;
+}}
 
-p, label, span {
-    color: #D6E4DE;
-}
+p, label, span {{
+    color: {TEXT};
+}}
 
 /* HEADER */
 
-.hydra-title {
-    color: #65E6C1;
+.hydra-title {{
+    color: {PRIMARY};
     font-size: 38px;
     font-weight: 800;
     letter-spacing: 1px;
     margin-bottom: 0;
-}
+}}
 
-.hydra-subtitle {
-    color: #A7C9BD;
+.hydra-subtitle {{
+    color: {MUTED};
     font-size: 16px;
     margin-top: 5px;
     margin-bottom: 25px;
-}
+}}
 
-/* SECTION HEADINGS */
+/* SECTION TITLE */
 
-.section-title {
-    color: #65E6C1;
+.section-title {{
+    color: {PRIMARY};
     font-size: 23px;
-    font-weight: 700;
-    margin-top: 25px;
+    font-weight: 750;
+    margin-top: 20px;
     margin-bottom: 15px;
-}
+}}
 
 /* METRIC CARDS */
 
-[data-testid="stMetric"] {
-    background: rgba(28, 48, 44, 0.92);
-    border: 1px solid rgba(101, 230, 193, 0.25);
+[data-testid="stMetric"] {{
+    background: {CARD};
+    border: 1px solid {BORDER};
     border-radius: 16px;
     padding: 18px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-}
+    box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+}}
 
-[data-testid="stMetricLabel"] {
-    color: #A7C9BD !important;
+[data-testid="stMetricLabel"] {{
+    color: {MUTED} !important;
     font-weight: 600;
-}
+}}
 
-[data-testid="stMetricValue"] {
-    color: #65E6C1 !important;
+[data-testid="stMetricValue"] {{
+    color: {PRIMARY} !important;
     font-weight: 800;
-}
+}}
 
-[data-testid="stMetricDelta"] {
-    color: #A7C9BD !important;
-}
+[data-testid="stMetricDelta"] {{
+    color: {MUTED} !important;
+}}
 
-/* DATASET TABLE */
+/* DATAFRAME */
 
-[data-testid="stDataFrame"] {
-    background: #1C302C !important;
-    border: 1px solid rgba(101, 230, 193, 0.25);
-    border-radius: 14px;
-    padding: 8px;
-    overflow: hidden;
-}
-
-/* TABLE CONTAINER */
-
-[data-testid="stTable"] {
-    background: #1C302C !important;
-    border: 1px solid rgba(101, 230, 193, 0.25);
+[data-testid="stDataFrame"] {{
+    background: {CARD};
+    border: 1px solid {BORDER};
     border-radius: 14px;
     overflow: hidden;
-}
+}}
 
-/* ALERTS */
+/* TABLE */
 
-[data-testid="stAlert"] {
-    background: rgba(28, 48, 44, 0.90);
-    border: 1px solid rgba(101, 230, 193, 0.25);
+[data-testid="stTable"] {{
+    background: {CARD};
+    border: 1px solid {BORDER};
+    border-radius: 14px;
+    overflow: hidden;
+}}
+
+/* ALERT */
+
+[data-testid="stAlert"] {{
+    background: {CARD};
+    border: 1px solid {BORDER};
     border-radius: 12px;
-    color: #E2F5EF;
-}
+}}
 
-/* INPUTS */
+/* INPUT */
 
-[data-baseweb="input"] {
-    background-color: #1C302C;
+[data-baseweb="input"] {{
+    background-color: {CARD_SOLID};
     border-radius: 10px;
-}
+}}
 
 /* DIVIDER */
 
-hr {
-    border-color: rgba(101, 230, 193, 0.20);
-}
+hr {{
+    border-color: {BORDER};
+}}
 
 /* CAPTION */
 
-.stCaption {
-    color: #9DBBB0 !important;
-}
+[data-testid="stCaptionContainer"] {{
+    color: {MUTED} !important;
+}}
 
 /* BUTTON */
 
-.stButton button {
-    background: linear-gradient(90deg, #168F78, #35C6A1);
+.stButton button {{
+    background: linear-gradient(
+        90deg,
+        {PRIMARY},
+        {SECONDARY}
+    );
     color: white;
     border: none;
     border-radius: 10px;
     font-weight: 600;
-}
+}}
 
-.stButton button:hover {
-    background: linear-gradient(90deg, #117A68, #28A987);
+.stButton button:hover {{
+    filter: brightness(1.08);
     color: white;
-}
+}}
 
 /* EXPANDER */
 
-[data-testid="stExpander"] {
-    background: rgba(28, 48, 44, 0.85);
-    border: 1px solid rgba(101, 230, 193, 0.20);
+[data-testid="stExpander"] {{
+    background: {CARD};
+    border: 1px solid {BORDER};
     border-radius: 12px;
-}
+}}
+
+/* SELECTED THEME LABEL */
+
+.theme-label {{
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: {CARD};
+    border: 1px solid {BORDER};
+    color: {PRIMARY};
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 12px;
+}}
 
 /* FOOTER */
 
-.footer {
+.footer {{
     text-align: center;
-    color: #86A99C;
+    color: {MUTED};
     font-size: 13px;
     padding-top: 30px;
-}
+}}
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# =====================================
+# ==========================================
 # FILE PATHS
-# =====================================
+# ==========================================
 
 BASE_DIR = Path(__file__).parent
 
 DATA_PATH = BASE_DIR / "hydra_period71.csv"
+
 MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
 
 
-# =====================================
+# ==========================================
 # LOAD DATASET
-# =====================================
+# ==========================================
 
 @st.cache_data
 def load_data():
 
-    df = pd.read_csv(DATA_PATH)
+    data = pd.read_csv(DATA_PATH)
 
-    df["created_date"] = pd.to_datetime(
-        df["created_date"],
+    data["created_date"] = pd.to_datetime(
+        data["created_date"],
         errors="coerce"
     )
 
-    df = df.dropna(
+    data = data.dropna(
         subset=["created_date"]
     )
 
-    df = df.sort_values(
+    data = data.sort_values(
         "created_date"
     ).reset_index(drop=True)
 
-    return df
+    return data
 
 
-# =====================================
-# LOAD MACHINE LEARNING MODEL
-# =====================================
+# ==========================================
+# LOAD ML MODEL
+# ==========================================
 
 @st.cache_resource
 def load_models():
 
-    models = joblib.load(MODEL_PATH)
-
-    return models
+    return joblib.load(MODEL_PATH)
 
 
-# =====================================
+# ==========================================
 # CHECK FILES
-# =====================================
+# ==========================================
 
 if not DATA_PATH.exists():
 
@@ -249,7 +348,7 @@ if not DATA_PATH.exists():
 
 if not MODEL_PATH.exists():
 
-    st.error("Machine Learning model file not found.")
+    st.error("Model file hydra_linear_regression.pkl not found.")
 
     st.stop()
 
@@ -260,54 +359,68 @@ try:
 
     models = load_models()
 
-except Exception as e:
+except Exception as error:
 
-    st.error(f"Error loading project files: {e}")
+    st.error(f"Unable to load project files: {error}")
+
+    st.stop()
+
+
+# ==========================================
+# CHECK REQUIRED COLUMNS
+# ==========================================
+
+required_columns = [
+    "created_date",
+    "water_pH",
+    "TDS",
+    "water_temp"
+]
+
+missing_columns = [
+    column
+    for column in required_columns
+    if column not in df.columns
+]
+
+if missing_columns:
+
+    st.error(f"Missing columns: {missing_columns}")
 
     st.stop()
 
 
 if len(df) < 6:
 
-    st.error("At least 6 records are required for prediction.")
+    st.error("At least 6 records are required.")
 
     st.stop()
 
 
-required_columns = [
-    "water_pH",
-    "TDS",
-    "water_temp",
-    "created_date"
-]
-
-missing_columns = [
-    col for col in required_columns
-    if col not in df.columns
-]
-
-if missing_columns:
-
-    st.error(
-        f"Missing dataset columns: {missing_columns}"
-    )
-
-    st.stop()
-
-
-# =====================================
+# ==========================================
 # HEADER
-# =====================================
+# ==========================================
 
 st.markdown(
-    '<div class="hydra-title">💧 Smart Hydroponic Monitoring Dashboard</div>',
+    '<div class="hydra-title">💧 HYDRA</div>',
     unsafe_allow_html=True
 )
 
 st.markdown(
     '<div class="hydra-subtitle">'
-    'HYDRA | Smart Hydroponic Water and Nutrient Monitoring System'
+    'Smart Hydroponic Water and Nutrient Monitoring System'
     '</div>',
+    unsafe_allow_html=True
+)
+
+theme_name = (
+    "DayMist ☀️"
+    if THEME == "Light"
+    else "ChlorophyllGlow 🌙"
+)
+
+st.markdown(
+    f'<div class="theme-label">PhotoCycle | {theme_name}</div>',
     unsafe_allow_html=True
 )
 
@@ -316,9 +429,9 @@ st.success("Machine Learning models loaded successfully!")
 st.success("Sample dataset loaded successfully!")
 
 
-# =====================================
-# LATEST DATA
-# =====================================
+# ==========================================
+# LATEST READINGS
+# ==========================================
 
 latest_data = df.iloc[-1]
 
@@ -331,9 +444,9 @@ latest_tds = float(latest_data["TDS"])
 latest_temp = float(latest_data["water_temp"])
 
 
-# =====================================
+# ==========================================
 # WATER QUALITY MONITORING
-# =====================================
+# ==========================================
 
 st.markdown(
     '<div class="section-title">🌱 Water Quality Monitoring</div>',
@@ -345,29 +458,29 @@ col1, col2, col3, col4 = st.columns(4)
 with col1:
 
     st.metric(
-        label="💧 Water Level",
-        value="-- cm"
+        "💧 Water Level",
+        "-- cm"
     )
 
 with col2:
 
     st.metric(
-        label="⚡ TDS",
-        value=f"{latest_tds:.2f} ppm"
+        "⚡ TDS",
+        f"{latest_tds:.2f} ppm"
     )
 
 with col3:
 
     st.metric(
-        label="🧪 pH Level",
-        value=f"{latest_ph:.2f}"
+        "🧪 pH Level",
+        f"{latest_ph:.2f}"
     )
 
 with col4:
 
     st.metric(
-        label="🌡️ Water Temperature",
-        value=f"{latest_temp:.2f} °C"
+        "🌡️ Water Temperature",
+        f"{latest_temp:.2f} °C"
     )
 
 st.caption(
@@ -375,13 +488,13 @@ st.caption(
 )
 
 st.caption(
-    "Note: Water level data is currently unavailable in the sample dataset."
+    "Water level data is currently unavailable in the sample dataset."
 )
 
 
-# =====================================
+# ==========================================
 # DATASET INFORMATION
-# =====================================
+# ==========================================
 
 st.markdown("---")
 
@@ -413,7 +526,6 @@ with data_col3:
         latest_time.strftime("%d %b %Y, %H:%M")
     )
 
-
 st.markdown("#### Dataset Preview")
 
 st.dataframe(
@@ -423,16 +535,15 @@ st.dataframe(
 )
 
 st.caption(
-    "The dataset contains water pH, Total Dissolved Solids (TDS), "
-    "and water temperature measurements."
+    "Dataset parameters: Water pH, TDS and water temperature."
 )
 
 
-# =====================================
-# DARK PLOTLY THEME
-# =====================================
+# ==========================================
+# PLOTLY CHART THEME
+# ==========================================
 
-def apply_dark_chart(
+def apply_chart_theme(
     fig,
     title,
     x_title,
@@ -445,39 +556,39 @@ def apply_dark_chart(
         title=dict(
             text=title,
             font=dict(
-                color="#F1F5F3",
+                color=TEXT,
                 size=18
             )
         ),
 
-        paper_bgcolor="#101D1B",
+        paper_bgcolor=PAPER_BG,
 
-        plot_bgcolor="#1C302C",
+        plot_bgcolor=PLOT_BG,
 
         font=dict(
-            color="#D6E4DE",
+            color=TEXT,
             family="Arial"
         ),
 
         xaxis=dict(
             title=x_title,
-            color="#A7BDB5",
-            gridcolor="#344B44",
-            linecolor="#344B44",
-            zerolinecolor="#344B44"
+            color=MUTED,
+            gridcolor=GRID,
+            linecolor=BORDER,
+            zerolinecolor=BORDER
         ),
 
         yaxis=dict(
             title=y_title,
-            color="#A7BDB5",
-            gridcolor="#344B44",
-            linecolor="#344B44",
-            zerolinecolor="#344B44"
+            color=MUTED,
+            gridcolor=GRID,
+            linecolor=BORDER,
+            zerolinecolor=BORDER
         ),
 
         legend=dict(
-            font=dict(color="#D6E4DE"),
-            bgcolor="rgba(28,48,44,0.5)"
+            font=dict(color=TEXT),
+            bgcolor="rgba(0,0,0,0)"
         ),
 
         height=height,
@@ -485,9 +596,9 @@ def apply_dark_chart(
         hovermode="x unified",
 
         hoverlabel=dict(
-            bgcolor="#263D36",
-            font_color="#FFFFFF",
-            bordercolor="#42D6B2"
+            bgcolor=CARD_SOLID,
+            font_color=TEXT,
+            bordercolor=PRIMARY
         ),
 
         margin=dict(
@@ -502,23 +613,25 @@ def apply_dark_chart(
     return fig
 
 
-# =====================================
+# ==========================================
 # HISTORICAL TREND ANALYSIS
-# =====================================
+# ==========================================
 
 st.markdown("---")
 
 st.markdown(
-    '<div class="section-title">📈 Historical Water Quality Trend Analysis</div>',
+    '<div class="section-title">'
+    '📈 Historical Water Quality Trend Analysis'
+    '</div>',
     unsafe_allow_html=True
 )
 
 history = df.tail(60).copy()
 
 
-# =====================================
+# ==========================================
 # TREND ANALYSIS FUNCTION
-# =====================================
+# ==========================================
 
 def analyse_trend(data, column, tolerance):
 
@@ -607,21 +720,21 @@ stable_count = sum(
 if stable_count == 3:
 
     st.info(
-        "All three monitored parameters show relatively stable "
-        "trends within the selected observation period."
+        "All three parameters show relatively stable trends "
+        "within the selected observation period."
     )
 
 else:
 
     st.info(
-        f"{stable_count} out of 3 monitored parameters show "
-        "relatively stable trends within the selected observation period."
+        f"{stable_count} out of 3 parameters show relatively "
+        "stable trends within the selected observation period."
     )
 
 
-# =====================================
+# ==========================================
 # HISTORICAL CHART FUNCTION
-# =====================================
+# ==========================================
 
 def create_history_chart(
     data,
@@ -654,50 +767,32 @@ def create_history_chart(
 
     )
 
-    fig.update_layout(
-
-        xaxis_title="Time",
-
-        yaxis_title=unit
-
-    )
-
-    fig = apply_dark_chart(
-
+    return apply_chart_theme(
         fig,
-
         title,
-
         "Time",
-
         unit
-
     )
 
-    return fig
 
-
-# =====================================
-# HISTORICAL TDS
-# =====================================
+# ==========================================
+# TDS HISTORICAL CHART
+# ==========================================
 
 st.markdown("#### ⚡ TDS Trend")
 
 fig_tds = create_history_chart(
-
     history,
     "TDS",
     "Historical TDS Trend",
-    "#42D6B2",
+    PRIMARY,
     "TDS (ppm)"
-
 )
 
 st.plotly_chart(
     fig_tds,
     use_container_width=True
 )
-
 
 tds_trend = trend_results["TDS"]
 
@@ -708,36 +803,31 @@ if tds_trend:
     )
 
     st.caption(
-
         f"Starting: {tds_trend['starting']:.2f} ppm | "
         f"Latest: {tds_trend['latest']:.2f} ppm | "
         f"Minimum: {tds_trend['minimum']:.2f} ppm | "
         f"Maximum: {tds_trend['maximum']:.2f} ppm"
-
     )
 
 
-# =====================================
-# HISTORICAL pH
-# =====================================
+# ==========================================
+# pH HISTORICAL CHART
+# ==========================================
 
 st.markdown("#### 🧪 pH Trend")
 
 fig_ph = create_history_chart(
-
     history,
     "water_pH",
     "Historical pH Trend",
-    "#A78BFA",
+    "#8B5CF6" if THEME == "Light" else "#A78BFA",
     "pH Level"
-
 )
 
 st.plotly_chart(
     fig_ph,
     use_container_width=True
 )
-
 
 ph_trend = trend_results["water_pH"]
 
@@ -748,36 +838,31 @@ if ph_trend:
     )
 
     st.caption(
-
         f"Starting: {ph_trend['starting']:.2f} | "
         f"Latest: {ph_trend['latest']:.2f} | "
         f"Minimum: {ph_trend['minimum']:.2f} | "
         f"Maximum: {ph_trend['maximum']:.2f}"
-
     )
 
 
-# =====================================
-# HISTORICAL WATER TEMPERATURE
-# =====================================
+# ==========================================
+# TEMPERATURE HISTORICAL CHART
+# ==========================================
 
 st.markdown("#### 🌡️ Water Temperature Trend")
 
 fig_temp = create_history_chart(
-
     history,
     "water_temp",
     "Historical Water Temperature Trend",
-    "#FBBF24",
+    "#D97706" if THEME == "Light" else "#FBBF24",
     "Temperature (°C)"
-
 )
 
 st.plotly_chart(
     fig_temp,
     use_container_width=True
 )
-
 
 temp_trend = trend_results["water_temp"]
 
@@ -788,12 +873,10 @@ if temp_trend:
     )
 
     st.caption(
-
         f"Starting: {temp_trend['starting']:.2f} °C | "
         f"Latest: {temp_trend['latest']:.2f} °C | "
         f"Minimum: {temp_trend['minimum']:.2f} °C | "
         f"Maximum: {temp_trend['maximum']:.2f} °C"
-
     )
 
 
@@ -803,9 +886,9 @@ st.caption(
 )
 
 
-# =====================================
+# ==========================================
 # WATER QUALITY PREDICTION
-# =====================================
+# ==========================================
 
 st.markdown("---")
 
@@ -815,14 +898,14 @@ st.markdown(
 )
 
 st.write(
-    "The Linear Regression models estimate future water quality "
+    "Linear Regression models estimate future water quality "
     "values based on the latest readings and previous five records."
 )
 
 
-# =====================================
-# PREPARE MODEL FEATURES
-# =====================================
+# ==========================================
+# MODEL FEATURES
+# ==========================================
 
 feature_names = [
 
@@ -851,16 +934,9 @@ feature_names = [
 ]
 
 
-# Latest reading
-
-latest_ph = float(df.iloc[-1]["water_pH"])
-
-latest_tds = float(df.iloc[-1]["TDS"])
-
-latest_temp = float(df.iloc[-1]["water_temp"])
-
-
-# Previous five readings
+# ==========================================
+# PREPARE INPUT DATA
+# ==========================================
 
 feature_values = [
 
@@ -871,8 +947,6 @@ feature_values = [
 ]
 
 
-# pH lags
-
 for lag in range(1, 6):
 
     feature_values.append(
@@ -880,16 +954,12 @@ for lag in range(1, 6):
     )
 
 
-# TDS lags
-
 for lag in range(1, 6):
 
     feature_values.append(
         float(df.iloc[-(lag + 1)]["TDS"])
     )
 
-
-# Temperature lags
 
 for lag in range(1, 6):
 
@@ -899,98 +969,72 @@ for lag in range(1, 6):
 
 
 X_latest = pd.DataFrame(
-
     [feature_values],
-
     columns=feature_names
-
 )
 
 
-# =====================================
+# ==========================================
 # MAKE PREDICTIONS
-# =====================================
+# ==========================================
 
 try:
 
     predicted_ph = float(
-
         models["water_pH_future"].predict(X_latest)[0]
-
     )
 
     predicted_tds = float(
-
         models["TDS_future"].predict(X_latest)[0]
-
     )
 
     predicted_temp = float(
-
         models["water_temp_future"].predict(X_latest)[0]
-
     )
 
-except Exception as e:
+except Exception as error:
 
-    st.error(
-        f"Prediction error: {e}"
-    )
+    st.error(f"Prediction error: {error}")
 
     st.stop()
 
 
-# =====================================
+# ==========================================
 # PREDICTION CARDS
-# =====================================
+# ==========================================
 
 st.markdown("#### Predicted Values (5 Minutes Ahead)")
 
 pred_col1, pred_col2, pred_col3 = st.columns(3)
 
-
 with pred_col1:
 
     st.metric(
-
-        label="🧪 Predicted pH",
-
-        value=f"{predicted_ph:.2f}",
-
+        "🧪 Predicted pH",
+        f"{predicted_ph:.2f}",
         delta=f"{predicted_ph - latest_ph:+.2f}"
-
     )
-
 
 with pred_col2:
 
     st.metric(
-
-        label="⚡ Predicted TDS",
-
-        value=f"{predicted_tds:.2f} ppm",
-
+        "⚡ Predicted TDS",
+        f"{predicted_tds:.2f} ppm",
         delta=f"{predicted_tds - latest_tds:+.2f} ppm"
-
     )
-
 
 with pred_col3:
 
     st.metric(
-
-        label="🌡️ Predicted Temperature",
-
-        value=f"{predicted_temp:.2f} °C",
-
+        "🌡️ Predicted Temperature",
+        f"{predicted_temp:.2f} °C",
         delta=f"{predicted_temp - latest_temp:+.2f} °C"
-
     )
 
 
-# =====================================
+# ==========================================
 # PREDICTION INSIGHTS
-# =====================================
+# ==========================================
 
 st.markdown("#### 💡 Prediction Insights")
 
@@ -1007,33 +1051,24 @@ def prediction_insight(
 
     if abs(difference) <= tolerance:
 
-        message = (
-            f"{name} is predicted to remain relatively stable."
-        )
+        message = f"{name} is predicted to remain relatively stable."
 
     elif difference > 0:
 
-        message = (
-            f"{name} is predicted to increase."
-        )
+        message = f"{name} is predicted to increase."
 
     else:
 
-        message = (
-            f"{name} is predicted to decrease."
-        )
+        message = f"{name} is predicted to decrease."
 
     return (
-
         f"**{name}:** {message} "
         f"Current value: {current:.2f}{unit}; "
         f"predicted value: {predicted:.2f}{unit}."
-
     )
 
 
 st.info(
-
     prediction_insight(
         "pH",
         latest_ph,
@@ -1041,12 +1076,9 @@ st.info(
         0.02,
         ""
     )
-
 )
 
-
 st.info(
-
     prediction_insight(
         "TDS",
         latest_tds,
@@ -1054,12 +1086,9 @@ st.info(
         1.0,
         " ppm"
     )
-
 )
 
-
 st.info(
-
     prediction_insight(
         "Water Temperature",
         latest_temp,
@@ -1067,28 +1096,25 @@ st.info(
         0.05,
         " °C"
     )
-
 )
 
 
-# =====================================
+# ==========================================
 # FORECAST CHART FUNCTION
-# =====================================
+# ==========================================
 
 def create_forecast_chart(
-
     data,
     column,
     title,
     color,
     predicted_value,
     unit
-
 ):
 
     fig = go.Figure()
 
-    # Historical data
+    # Historical line
 
     fig.add_trace(
 
@@ -1111,16 +1137,12 @@ def create_forecast_chart(
 
     )
 
-
     # Prediction timestamp
 
     prediction_time = (
-
         data["created_date"].iloc[-1]
         + pd.Timedelta(minutes=5)
-
     )
-
 
     # Forecast connection
 
@@ -1143,7 +1165,7 @@ def create_forecast_chart(
             name="Prediction",
 
             line=dict(
-                color="#FBBF24",
+                color=ALERT,
                 width=2.5,
                 dash="dash"
             )
@@ -1151,7 +1173,6 @@ def create_forecast_chart(
         )
 
     )
-
 
     # Prediction point
 
@@ -1168,13 +1189,9 @@ def create_forecast_chart(
             name="Predicted Value",
 
             marker=dict(
-
-                color="#FBBF24",
-
+                color=ALERT,
                 size=12,
-
                 symbol="diamond"
-
             ),
 
             text=[
@@ -1184,147 +1201,115 @@ def create_forecast_chart(
             textposition="top center",
 
             textfont=dict(
-                color="#FBBF24"
+                color=ALERT
             )
 
         )
 
     )
 
-
-    fig = apply_dark_chart(
-
+    return apply_chart_theme(
         fig,
-
         title,
-
         "Time",
-
         unit
-
     )
 
 
-    return fig
-
-
-# =====================================
-# PREDICTION FORECAST CHARTS
-# =====================================
+# ==========================================
+# FORECAST VISUALIZATION
+# ==========================================
 
 st.markdown("---")
 
-st.markdown(
-    "#### 📉 Forecast Visualization"
-)
+st.markdown("#### 📉 Forecast Visualization")
 
 
 forecast_ph = create_forecast_chart(
-
     history,
     "water_pH",
     "pH Prediction Forecast",
-    "#A78BFA",
+    "#8B5CF6" if THEME == "Light" else "#A78BFA",
     predicted_ph,
     ""
-
 )
 
 st.plotly_chart(
-
     forecast_ph,
-
     use_container_width=True
-
 )
 
 
 forecast_tds = create_forecast_chart(
-
     history,
     "TDS",
     "TDS Prediction Forecast",
-    "#42D6B2",
+    PRIMARY,
     predicted_tds,
     " ppm"
-
 )
 
 st.plotly_chart(
-
     forecast_tds,
-
     use_container_width=True
-
 )
 
 
 forecast_temp = create_forecast_chart(
-
     history,
     "water_temp",
     "Water Temperature Prediction Forecast",
-    "#FBBF24",
+    "#D97706" if THEME == "Light" else "#FBBF24",
     predicted_temp,
     " °C"
-
 )
 
 st.plotly_chart(
-
     forecast_temp,
-
     use_container_width=True
-
 )
 
 
-# =====================================
-# MODEL INFORMATION
-# =====================================
+# ==========================================
+# MACHINE LEARNING INFORMATION
+# ==========================================
 
 st.markdown("---")
 
 st.markdown(
-    '<div class="section-title">🤖 Machine Learning Information</div>',
+    '<div class="section-title">'
+    '🤖 Machine Learning Information'
+    '</div>',
     unsafe_allow_html=True
 )
 
-
-st.write(
-    """
-    - **Algorithm:** Linear Regression
-    - **Prediction Parameters:** Water pH, TDS and water temperature
-    - **Prediction Horizon:** 5 minutes ahead
-    - **Input Features:** Current readings and previous five readings
-    - **Dataset:** Aquaponic water quality sample dataset
-    """
-)
-
+st.markdown("""
+- **Algorithm:** Linear Regression
+- **Prediction Parameters:** Water pH, TDS and water temperature
+- **Prediction Horizon:** 5 minutes ahead
+- **Input Features:** Current readings and previous five readings
+- **Dataset:** Aquaponic water quality sample dataset
+""")
 
 st.warning(
-
-    "The predictions are preliminary experimental estimates based on "
-    "the sample dataset. The model does not automatically retrain "
-    "when new sensor readings arrive. Prediction accuracy should be "
-    "validated using actual hydroponic system data."
-
+    "These predictions are preliminary experimental estimates "
+    "based on the sample dataset. The model does not automatically "
+    "retrain when new sensor readings arrive. Prediction accuracy "
+    "should be validated using actual hydroponic system data."
 )
 
 
-# =====================================
+# ==========================================
 # FOOTER
-# =====================================
+# ==========================================
 
 st.markdown(
-
-    """
+    f"""
     <div class="footer">
-        HYDRA | Smart Hydroponic Monitoring Dashboard<br>
-        IoT-Based Water Quality Monitoring and Predictive Analytics
+        <b>HYDRA | PhotoCycle Dashboard</b><br>
+        Smart Hydroponic Water and Nutrient Monitoring System<br>
+        Current Theme: {theme_name}
     </div>
     """,
-
     unsafe_allow_html=True
-
 )
