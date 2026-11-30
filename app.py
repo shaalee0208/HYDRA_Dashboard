@@ -16,59 +16,70 @@ st.set_page_config(
 )
 
 
-
 # =====================================
-# HYDRA AQUA GREEN GRADIENT DESIGN
+# HYDRA DARK AQUA THEME
 # =====================================
 
 st.markdown("""
 <style>
 
-/* Main Background */
+/* Main Application Background */
 
 .stApp {
     background:
         radial-gradient(
-            circle at 10% 10%,
-            rgba(167, 243, 208, 0.45),
-            transparent 35%
+            circle at 5% 5%,
+            rgba(45, 212, 191, 0.08),
+            transparent 30%
         ),
         radial-gradient(
-            circle at 90% 85%,
-            rgba(103, 232, 249, 0.30),
-            transparent 35%
+            circle at 95% 90%,
+            rgba(56, 189, 248, 0.07),
+            transparent 30%
         ),
-        linear-gradient(
-            135deg,
-            #F0FDF8 0%,
-            #E6F7F2 50%,
-            #E0F2FE 100%
-        );
-
-    color: #174D43;
+        #101D1B !important;
+    color: #F1F5F3 !important;
 }
 
-/* Main Content */
+/* Main Content Area */
 
 .block-container {
     padding-top: 2rem;
     padding-bottom: 3rem;
 }
 
-/* Dashboard Headings */
+/* General Text */
 
-h1, h2, h3 {
-    color: #174D43 !important;
-    font-weight: 700 !important;
+.stApp,
+.stApp p,
+.stApp label,
+.stApp span,
+.stApp li {
+    color: #D6E4DE;
 }
 
-/* Header Styling */
+/* Headings */
+
+h1, h2, h3, h4, h5 {
+    color: #F1F5F3 !important;
+    font-weight: 700 !important;
+}
 
 .stApp h1 {
     letter-spacing: -1px;
 }
 
-/* Floating Water Bubbles */
+.stApp h2, .stApp h3 {
+    color: #C8F5E6 !important;
+}
+
+/* Subtitle and Captions */
+
+[data-testid="stCaptionContainer"] p {
+    color: #9BB5AA !important;
+}
+
+/* Floating Aqua Bubbles */
 
 .stApp::before {
     content: "";
@@ -78,8 +89,8 @@ h1, h2, h3 {
     top: 15%;
     left: 8%;
     border-radius: 50%;
-    background: rgba(45, 212, 191, 0.08);
-    box-shadow: 0 0 40px rgba(45, 212, 191, 0.10);
+    background: rgba(45, 212, 191, 0.045);
+    box-shadow: 0 0 50px rgba(45, 212, 191, 0.06);
     animation: bubbleFloat 8s ease-in-out infinite;
     pointer-events: none;
     z-index: 0;
@@ -93,84 +104,125 @@ h1, h2, h3 {
     bottom: 12%;
     right: 10%;
     border-radius: 50%;
-    background: rgba(56, 189, 248, 0.08);
-    box-shadow: 0 0 35px rgba(56, 189, 248, 0.12);
+    background: rgba(56, 189, 248, 0.045);
+    box-shadow: 0 0 40px rgba(56, 189, 248, 0.06);
     animation: bubbleFloat 10s ease-in-out infinite reverse;
     pointer-events: none;
     z-index: 0;
 }
 
-/* Sensor Metric Cards */
+/* Metric Cards */
 
 div[data-testid="stHorizontalBlock"] div[data-testid="stMetric"] {
-    background: rgba(255, 255, 255, 0.88);
-    color: #174D43;
-    border: 1px solid rgba(45, 130, 110, 0.15);
+    background: #1C302C !important;
+    border: 1px solid #344B44;
     border-radius: 18px;
     padding: 22px 18px;
-    box-shadow: 0 6px 20px rgba(23, 77, 67, 0.08);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.20);
     transition: all 0.3s ease;
 }
 
 div[data-testid="stHorizontalBlock"] div[data-testid="stMetric"]:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(23, 77, 67, 0.13);
+    transform: translateY(-4px);
+    border-color: #42D6B2;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.30);
 }
 
 /* Metric Text */
 
-[data-testid="stMetricLabel"],
-[data-testid="stMetricValue"],
+[data-testid="stMetricLabel"] {
+    color: #A7BDB5 !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #FFFFFF !important;
+}
+
 [data-testid="stMetricDelta"] {
-    color: #174D43 !important;
+    color: #42D6B2 !important;
 }
 
 /* Metric Card Accent Colours */
 
 div[data-testid="stHorizontalBlock"] > div:nth-child(1)
 [data-testid="stMetric"] {
-    border-left: 5px solid #38BDF8;
+    border-left: 5px solid #42D6B2;
 }
 
 div[data-testid="stHorizontalBlock"] > div:nth-child(2)
 [data-testid="stMetric"] {
-    border-left: 5px solid #34D399;
+    border-left: 5px solid #38BDF8;
 }
 
-/* Dataframe */
+/* Dataframe Container */
 
 [data-testid="stDataFrame"] {
-    background: rgba(255, 255, 255, 0.90);
-    border-radius: 15px;
+    background: #1C302C !important;
+    border: 1px solid #344B44;
+    border-radius: 14px;
     overflow: hidden;
 }
 
-/* Alert Boxes */
+/* Alerts */
 
 [data-testid="stAlert"] {
+    background: #1C302C !important;
+    border: 1px solid #344B44 !important;
     border-radius: 14px;
+}
+
+[data-testid="stAlert"] p {
+    color: #E2F0EA !important;
+}
+
+/* Info, Success and Warning Text */
+
+.stAlert [data-testid="stMarkdownContainer"] {
+    color: #E2F0EA !important;
 }
 
 /* Buttons */
 
 .stButton > button {
-    background: #174D43;
-    color: white;
-    border: none;
+    background: #174D43 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #42D6B2 !important;
     border-radius: 12px;
-    transition: 0.3s ease;
+    transition: all 0.3s ease;
 }
 
 .stButton > button:hover {
-    background: #237563;
-    color: white;
-    border: none;
+    background: #237563 !important;
+    color: #FFFFFF !important;
+    border-color: #42D6B2 !important;
+}
+
+/* Links */
+
+.stApp a {
+    color: #42D6B2 !important;
 }
 
 /* Divider */
 
 hr {
-    border-color: rgba(23, 77, 67, 0.15);
+    border-color: #344B44 !important;
+}
+
+/* Dataframe and Table Text */
+
+[data-testid="stDataFrame"] *,
+[data-testid="stTable"] * {
+    color: #E2F0EA;
+}
+
+/* Selectbox and Input Fields */
+
+.stApp input,
+.stApp textarea {
+    background-color: #1C302C !important;
+    color: #F1F5F3 !important;
+    border-color: #344B44 !important;
 }
 
 /* Bubble Animation */
@@ -188,6 +240,61 @@ hr {
 </style>
 """, unsafe_allow_html=True)
 
+
+# =====================================
+# PLOTLY DARK CHART THEME
+# =====================================
+
+def apply_dark_chart(fig, title, x_title, y_title, height=350):
+
+    fig.update_layout(
+        title=dict(
+            text=title,
+            font=dict(
+                color="#F1F5F3",
+                size=18
+            )
+        ),
+        paper_bgcolor="#101D1B",
+        plot_bgcolor="#1C302C",
+        font=dict(
+            color="#D6E4DE",
+            family="Arial"
+        ),
+        xaxis=dict(
+            title=x_title,
+            color="#A7BDB5",
+            gridcolor="#344B44",
+            linecolor="#344B44",
+            zerolinecolor="#344B44"
+        ),
+        yaxis=dict(
+            title=y_title,
+            color="#A7BDB5",
+            gridcolor="#344B44",
+            linecolor="#344B44",
+            zerolinecolor="#344B44"
+        ),
+        legend=dict(
+            font=dict(color="#D6E4DE"),
+            bgcolor="rgba(28,48,44,0.5)"
+        ),
+        height=height,
+        hovermode="x unified",
+        hoverlabel=dict(
+            bgcolor="#263D36",
+            font_color="#FFFFFF",
+            bordercolor="#42D6B2"
+        ),
+        margin=dict(
+            l=30,
+            r=30,
+            t=65,
+            b=40
+        )
+    )
+
+    return fig
 
 
 # =====================================
@@ -408,7 +515,7 @@ else:
     )
 
 
-# Overall parameter summary
+# Overall Parameter Summary
 
 col1, col2, col3 = st.columns(3)
 
@@ -485,24 +592,24 @@ fig_tds.add_trace(
         mode="lines",
         name="Historical TDS",
         line=dict(
-            color="#2DD4BF",
+            color="#42D6B2",
             width=2.5
         )
     )
 )
 
-fig_tds.update_layout(
-    title="TDS Historical Trend",
-    xaxis_title="Time",
-    yaxis_title="TDS (ppm)",
-    height=350,
-    hovermode="x unified"
+apply_dark_chart(
+    fig_tds,
+    "TDS Historical Trend",
+    "Time",
+    "TDS (ppm)"
 )
 
 st.plotly_chart(
     fig_tds,
     use_container_width=True
 )
+
 
 # TDS Trend Summary
 
@@ -559,18 +666,18 @@ fig_ph.add_trace(
     )
 )
 
-fig_ph.update_layout(
-    title="Water pH Historical Trend",
-    xaxis_title="Time",
-    yaxis_title="pH Value",
-    height=350,
-    hovermode="x unified"
+apply_dark_chart(
+    fig_ph,
+    "Water pH Historical Trend",
+    "Time",
+    "pH Value"
 )
 
 st.plotly_chart(
     fig_ph,
     use_container_width=True
 )
+
 
 # pH Trend Summary
 
@@ -627,18 +734,18 @@ fig_temp.add_trace(
     )
 )
 
-fig_temp.update_layout(
-    title="Water Temperature Historical Trend",
-    xaxis_title="Time",
-    yaxis_title="Temperature (°C)",
-    height=350,
-    hovermode="x unified"
+apply_dark_chart(
+    fig_temp,
+    "Water Temperature Historical Trend",
+    "Time",
+    "Temperature (°C)"
 )
 
 st.plotly_chart(
     fig_temp,
     use_container_width=True
 )
+
 
 # Temperature Trend Summary
 
@@ -992,6 +1099,9 @@ def create_forecast_chart(
             name="Predicted Point",
             text=[f"{prediction:.2f}"],
             textposition="top center",
+            textfont=dict(
+                color="#FFFFFF"
+            ),
             marker=dict(
                 color="#F97316",
                 size=12,
@@ -1000,20 +1110,12 @@ def create_forecast_chart(
         )
     )
 
-    fig.update_layout(
-        title=chart_title,
-        xaxis_title="Time",
-        yaxis_title=y_axis_title,
-        height=400,
-        hovermode="x unified"
-    )
-
-    fig.update_xaxes(
-        showgrid=True
-    )
-
-    fig.update_yaxes(
-        showgrid=True
+    apply_dark_chart(
+        fig,
+        chart_title,
+        "Time",
+        y_axis_title,
+        height=400
     )
 
     return fig
@@ -1052,7 +1154,7 @@ fig_tds_forecast = create_forecast_chart(
     pred_tds,
     "TDS: Historical vs Forecast",
     "TDS (ppm)",
-    "#2DD4BF"
+    "#42D6B2"
 )
 
 st.plotly_chart(
