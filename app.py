@@ -12,278 +12,389 @@ from pathlib import Path
 # ==========================================
 
 st.set_page_config(
-    page_title="HYDRA | PhotoCycle Dashboard",
+    page_title="HYDRA | HydroDrift Dashboard",
     page_icon="💧",
     layout="wide"
 )
 
 
 # ==========================================
-# THEME SELECTION
+# HYDRA CHLOROPHYLLOW THEME
 # ==========================================
 
-if "hydra_theme" not in st.session_state:
-    st.session_state.hydra_theme = "Dark"
+BG = "#081210"
+CARD = "rgba(15,32,28,0.82)"
+CARD_SOLID = "#0F201C"
+PRIMARY = "#34D399"
+SECONDARY = "#0891B2"
+TEXT = "#ECFDF5"
+MUTED = "#A7BDB5"
+BORDER = "rgba(52,211,153,0.20)"
+GRID = "#29443A"
+ALERT = "#FB923C"
+SURFACE = "#142B24"
+
+PLOT_BG = "#0F201C"
+PAPER_BG = "#081210"
+
+
+# ==========================================
+# HYDRODRIFT ANIMATED BACKGROUND
+# ==========================================
 
 st.markdown("""
 <style>
-/* Theme toggle container */
-div[data-testid="stSegmentedControl"] {
-    max-width: 420px;
+
+/* =====================================
+   GLOBAL BACKGROUND
+===================================== */
+
+.stApp {
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(16,185,129,0.20),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 85% 75%,
+            rgba(8,145,178,0.18),
+            transparent 38%
+        ),
+        linear-gradient(
+            135deg,
+            #081210,
+            #0A1F18,
+            #0B2420,
+            #081210
+        );
+
+    background-size: 200% 200%;
+    animation: hydroDrift 22s ease-in-out infinite;
 }
-</style>
-""", unsafe_allow_html=True)
 
-st.markdown("### 🎨 PhotoCycle Theme")
+/* =====================================
+   LIQUID FLOATING ORBS
+===================================== */
 
-theme_choice = st.segmented_control(
-    "Choose dashboard appearance",
-    options=["Light", "Dark"],
-    format_func=lambda x: (
-        "☀️ DayMist" if x == "Light"
-        else "🌙 ChlorophyllGlow"
-    ),
-    default=st.session_state.hydra_theme,
-    key="theme_selector"
-)
+.stApp::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
 
-if theme_choice is not None:
-    st.session_state.hydra_theme = theme_choice
+    background:
+        radial-gradient(
+            circle at 20% 80%,
+            rgba(52,211,153,0.13),
+            transparent 25%
+        ),
+        radial-gradient(
+            circle at 80% 20%,
+            rgba(8,145,178,0.13),
+            transparent 28%
+        );
 
-THEME = st.session_state.hydra_theme
+    filter: blur(35px);
 
+    animation:
+        liquidFloat 25s ease-in-out infinite alternate;
+}
 
-# ==========================================
-# THEME COLOUR TOKENS
-# ==========================================
+/* =====================================
+   RISING MICRO-BUBBLES
+===================================== */
 
-if THEME == "Light":
+.stApp::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
 
-    BG = "#F3F7F5"
-    CARD = "rgba(255,255,255,0.88)"
-    CARD_SOLID = "#FFFFFF"
-    PRIMARY = "#059669"
-    SECONDARY = "#0891B2"
-    TEXT = "#0F2922"
-    MUTED = "#64776F"
-    BORDER = "#D5E5DF"
-    GRID = "#DCE9E3"
-    ALERT = "#F59E0B"
-    SURFACE = "#E8F2ED"
+    background-image:
+        radial-gradient(
+            circle,
+            rgba(167,243,208,0.25) 2px,
+            transparent 3px
+        ),
+        radial-gradient(
+            circle,
+            rgba(103,232,249,0.20) 2px,
+            transparent 3px
+        ),
+        radial-gradient(
+            circle,
+            rgba(52,211,153,0.18) 3px,
+            transparent 4px
+        );
 
-    GRADIENT = """
-        radial-gradient(circle at 10% 10%,
-        rgba(167,243,208,0.45), transparent 35%),
-        radial-gradient(circle at 90% 85%,
-        rgba(186,230,253,0.40), transparent 35%),
-        linear-gradient(135deg,#F3F7F5,#E6F4F8)
-    """
+    background-size:
+        120px 180px,
+        190px 240px,
+        250px 300px;
 
-    PLOT_BG = "#FFFFFF"
-    PAPER_BG = "#F3F7F5"
+    background-position:
+        20px 100%,
+        80px 150%,
+        130px 120%;
 
-else:
+    animation:
+        bubbleRise 18s linear infinite;
 
-    BG = "#081210"
-    CARD = "rgba(15,32,28,0.82)"
-    CARD_SOLID = "#0F201C"
-    PRIMARY = "#34D399"
-    SECONDARY = "#0891B2"
-    TEXT = "#ECFDF5"
-    MUTED = "#A7BDB5"
-    BORDER = "rgba(52,211,153,0.20)"
-    GRID = "#29443A"
-    ALERT = "#FB923C"
-    SURFACE = "#142B24"
+    opacity: 0.55;
+}
 
-    GRADIENT = """
-        radial-gradient(circle at 10% 10%,
-        rgba(13,43,36,0.80), transparent 38%),
-        radial-gradient(circle at 90% 85%,
-        rgba(10,31,40,0.80), transparent 40%),
-        linear-gradient(135deg,#081210,#0A1F18)
-    """
+/* =====================================
+   ANIMATION KEYFRAMES
+===================================== */
 
-    PLOT_BG = "#0F201C"
-    PAPER_BG = "#081210"
+@keyframes hydroDrift {
 
+    0% {
+        background-position: 0% 50%;
+    }
 
-# ==========================================
-# APPLY GLOBAL CSS
-# ==========================================
+    50% {
+        background-position: 100% 50%;
+    }
 
-st.markdown(f"""
-<style>
+    100% {
+        background-position: 0% 50%;
+    }
 
-/* GLOBAL BACKGROUND */
+}
 
-.stApp {{
-    background: {GRADIENT};
-    color: {TEXT};
-}}
+@keyframes liquidFloat {
 
-/* MAIN CONTENT */
+    0% {
+        transform: translate(-2%, 2%) scale(1);
+    }
 
-.block-container {{
+    50% {
+        transform: translate(3%, -3%) scale(1.08);
+    }
+
+    100% {
+        transform: translate(-3%, 1%) scale(1.03);
+    }
+
+}
+
+@keyframes bubbleRise {
+
+    from {
+        background-position:
+            20px 100%,
+            80px 150%,
+            130px 120%;
+    }
+
+    to {
+        background-position:
+            20px -200%,
+            80px -150%,
+            130px -180%;
+    }
+
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.main .block-container {
+    position: relative;
+    z-index: 1;
+
     padding-top: 2rem;
     padding-bottom: 3rem;
-}}
+}
 
-/* TEXT */
+/* =====================================
+   TEXT
+===================================== */
 
-h1, h2, h3, h4, h5 {{
-    color: {TEXT} !important;
-}}
+h1, h2, h3, h4, h5 {
+    color: #ECFDF5 !important;
+}
 
-p, label, span {{
-    color: {TEXT};
-}}
+p, label, span {
+    color: #ECFDF5;
+}
 
-/* HEADER */
+/* =====================================
+   HEADER
+===================================== */
 
-.hydra-title {{
-    color: {PRIMARY};
-    font-size: 38px;
+.hydra-title {
+    color: #34D399;
+    font-size: 42px;
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     margin-bottom: 0;
-}}
+    text-shadow: 0 0 18px rgba(52,211,153,0.25);
+}
 
-.hydra-subtitle {{
-    color: {MUTED};
+.hydra-subtitle {
+    color: #A7BDB5;
     font-size: 16px;
     margin-top: 5px;
     margin-bottom: 25px;
-}}
+}
 
-/* SECTION TITLE */
+/* =====================================
+   SECTION TITLES
+===================================== */
 
-.section-title {{
-    color: {PRIMARY};
+.section-title {
+    color: #34D399;
     font-size: 23px;
     font-weight: 750;
     margin-top: 20px;
     margin-bottom: 15px;
-}}
+}
 
-/* METRIC CARDS */
+/* =====================================
+   METRIC CARDS
+===================================== */
 
-[data-testid="stMetric"] {{
-    background: {CARD};
-    border: 1px solid {BORDER};
+[data-testid="stMetric"] {
+    background: rgba(15,32,28,0.82);
+    border: 1px solid rgba(52,211,153,0.20);
     border-radius: 16px;
     padding: 18px;
-    box-shadow: 0 5px 18px rgba(0,0,0,0.08);
-}}
 
-[data-testid="stMetricLabel"] {{
-    color: {MUTED} !important;
+    box-shadow:
+        0 5px 18px rgba(0,0,0,0.15);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    border-color: rgba(52,211,153,0.55);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #A7BDB5 !important;
     font-weight: 600;
-}}
+}
 
-[data-testid="stMetricValue"] {{
-    color: {PRIMARY} !important;
+[data-testid="stMetricValue"] {
+    color: #34D399 !important;
     font-weight: 800;
-}}
+}
 
-[data-testid="stMetricDelta"] {{
-    color: {MUTED} !important;
-}}
+[data-testid="stMetricDelta"] {
+    color: #A7BDB5 !important;
+}
 
-/* DATAFRAME */
+/* =====================================
+   DATAFRAME
+===================================== */
 
-[data-testid="stDataFrame"] {{
-    background: {CARD};
-    border: 1px solid {BORDER};
+[data-testid="stDataFrame"] {
+    background: rgba(15,32,28,0.82);
+    border: 1px solid rgba(52,211,153,0.20);
     border-radius: 14px;
     overflow: hidden;
-}}
+}
 
-/* TABLE */
+/* =====================================
+   TABLE
+===================================== */
 
-[data-testid="stTable"] {{
-    background: {CARD};
-    border: 1px solid {BORDER};
+[data-testid="stTable"] {
+    background: rgba(15,32,28,0.82);
+    border: 1px solid rgba(52,211,153,0.20);
     border-radius: 14px;
     overflow: hidden;
-}}
+}
 
-/* ALERT */
+/* =====================================
+   ALERT
+===================================== */
 
-[data-testid="stAlert"] {{
-    background: {CARD};
-    border: 1px solid {BORDER};
+[data-testid="stAlert"] {
+    background: rgba(15,32,28,0.88);
+    border: 1px solid rgba(52,211,153,0.20);
     border-radius: 12px;
-}}
+}
 
-/* INPUT */
+/* =====================================
+   INPUT
+===================================== */
 
-[data-baseweb="input"] {{
-    background-color: {CARD_SOLID};
+[data-baseweb="input"] {
+    background-color: #0F201C;
     border-radius: 10px;
-}}
+}
 
-/* DIVIDER */
+/* =====================================
+   DIVIDER
+===================================== */
 
-hr {{
-    border-color: {BORDER};
-}}
+hr {
+    border-color: rgba(52,211,153,0.20);
+}
 
-/* CAPTION */
+/* =====================================
+   CAPTION
+===================================== */
 
-[data-testid="stCaptionContainer"] {{
-    color: {MUTED} !important;
-}}
+[data-testid="stCaptionContainer"] {
+    color: #A7BDB5 !important;
+}
 
-/* BUTTON */
+/* =====================================
+   BUTTON
+===================================== */
 
-.stButton button {{
+.stButton button {
     background: linear-gradient(
         90deg,
-        {PRIMARY},
-        {SECONDARY}
+        #34D399,
+        #0891B2
     );
+
     color: white;
     border: none;
     border-radius: 10px;
     font-weight: 600;
-}}
+}
 
-.stButton button:hover {{
+.stButton button:hover {
     filter: brightness(1.08);
     color: white;
-}}
+}
 
-/* EXPANDER */
+/* =====================================
+   EXPANDER
+===================================== */
 
-[data-testid="stExpander"] {{
-    background: {CARD};
-    border: 1px solid {BORDER};
+[data-testid="stExpander"] {
+    background: rgba(15,32,28,0.82);
+    border: 1px solid rgba(52,211,153,0.20);
     border-radius: 12px;
-}}
+}
 
-/* SELECTED THEME LABEL */
+/* =====================================
+   FOOTER
+===================================== */
 
-.theme-label {{
-    display: inline-block;
-    padding: 7px 14px;
-    border-radius: 20px;
-    background: {CARD};
-    border: 1px solid {BORDER};
-    color: {PRIMARY};
-    font-weight: 700;
-    font-size: 13px;
-    margin-bottom: 12px;
-}}
-
-/* FOOTER */
-
-.footer {{
+.footer {
     text-align: center;
-    color: {MUTED};
+    color: #A7BDB5;
     font-size: 13px;
     padding-top: 30px;
-}}
+}
 
 </style>
 """, unsafe_allow_html=True)
@@ -413,14 +524,19 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-theme_name = (
-    "DayMist ☀️"
-    if THEME == "Light"
-    else "ChlorophyllGlow 🌙"
-)
-
 st.markdown(
-    f'<div class="theme-label">PhotoCycle | {theme_name}</div>',
+    '<div style="'
+    'display:inline-block;'
+    'padding:7px 14px;'
+    'border-radius:20px;'
+    'background:rgba(15,32,28,0.82);'
+    'border:1px solid rgba(52,211,153,0.20);'
+    'color:#34D399;'
+    'font-weight:700;'
+    'font-size:13px;'
+    'margin-bottom:12px;">'
+    'HydroDrift | ChlorophyllGlow'
+    '</div>',
     unsafe_allow_html=True
 )
 
@@ -449,7 +565,9 @@ latest_temp = float(latest_data["water_temp"])
 # ==========================================
 
 st.markdown(
-    '<div class="section-title">🌱 Water Quality Monitoring</div>',
+    '<div class="section-title">'
+    '🌱 Water Quality Monitoring'
+    '</div>',
     unsafe_allow_html=True
 )
 
@@ -499,7 +617,9 @@ st.caption(
 st.markdown("---")
 
 st.markdown(
-    '<div class="section-title">📊 Dataset Information</div>',
+    '<div class="section-title">'
+    '📊 Dataset Information'
+    '</div>',
     unsafe_allow_html=True
 )
 
@@ -820,7 +940,7 @@ fig_ph = create_history_chart(
     history,
     "water_pH",
     "Historical pH Trend",
-    "#8B5CF6" if THEME == "Light" else "#A78BFA",
+    "#A78BFA",
     "pH Level"
 )
 
@@ -855,7 +975,7 @@ fig_temp = create_history_chart(
     history,
     "water_temp",
     "Historical Water Temperature Trend",
-    "#D97706" if THEME == "Light" else "#FBBF24",
+    "#FBBF24",
     "Temperature (°C)"
 )
 
@@ -893,7 +1013,9 @@ st.caption(
 st.markdown("---")
 
 st.markdown(
-    '<div class="section-title">🔮 Water Quality Prediction</div>',
+    '<div class="section-title">'
+    '🔮 Water Quality Prediction'
+    '</div>',
     unsafe_allow_html=True
 )
 
@@ -1229,7 +1351,7 @@ forecast_ph = create_forecast_chart(
     history,
     "water_pH",
     "pH Prediction Forecast",
-    "#8B5CF6" if THEME == "Light" else "#A78BFA",
+    "#A78BFA",
     predicted_ph,
     ""
 )
@@ -1259,7 +1381,7 @@ forecast_temp = create_forecast_chart(
     history,
     "water_temp",
     "Water Temperature Prediction Forecast",
-    "#D97706" if THEME == "Light" else "#FBBF24",
+    "#FBBF24",
     predicted_temp,
     " °C"
 )
@@ -1304,11 +1426,11 @@ st.warning(
 # ==========================================
 
 st.markdown(
-    f"""
+    """
     <div class="footer">
-        <b>HYDRA | PhotoCycle Dashboard</b><br>
+        <b>HYDRA | HydroDrift Dashboard</b><br>
         Smart Hydroponic Water and Nutrient Monitoring System<br>
-        Current Theme: {theme_name}
+        Powered by ChlorophyllGlow Theme
     </div>
     """,
     unsafe_allow_html=True
