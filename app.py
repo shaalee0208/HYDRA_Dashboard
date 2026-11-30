@@ -22,9 +22,6 @@ st.set_page_config(
 # STREAMLIT THEME COLORS
 # ==========================================
 
-# Read the theme configured in Streamlit.
-# CSS variables below adapt to the active Streamlit theme.
-
 THEME_BASE = st.get_option("theme.base") or "light"
 
 if THEME_BASE == "dark":
@@ -42,7 +39,6 @@ else:
 
 
 PRIMARY = st.get_option("theme.primaryColor") or "#059669"
-SECONDARY = "#0891B2"
 ALERT = "#F59E0B"
 
 
@@ -52,10 +48,6 @@ ALERT = "#F59E0B"
 
 st.markdown("""
 <style>
-
-/* =====================================
-   GLOBAL STREAMLIT THEME
-===================================== */
 
 .stApp {
     background-color: var(--background-color);
@@ -79,16 +71,13 @@ st.markdown("""
         );
 
     background-size: 200% 200%;
-
     animation: hydroDrift 22s ease-in-out infinite;
 
     color: var(--text-color);
 }
 
 
-/* =====================================
-   FLOATING LIQUID ORBS
-===================================== */
+/* Floating liquid orbs */
 
 .stApp::before {
     content: "";
@@ -112,14 +101,11 @@ st.markdown("""
 
     filter: blur(35px);
 
-    animation:
-        liquidFloat 25s ease-in-out infinite alternate;
+    animation: liquidFloat 25s ease-in-out infinite alternate;
 }
 
 
-/* =====================================
-   RISING MICRO-BUBBLES
-===================================== */
+/* Rising micro-bubbles */
 
 .stApp::after {
     content: "";
@@ -156,19 +142,15 @@ st.markdown("""
         80px 150%,
         130px 120%;
 
-    animation:
-        bubbleRise 18s linear infinite;
+    animation: bubbleRise 18s linear infinite;
 
     opacity: 0.55;
 }
 
 
-/* =====================================
-   ANIMATION KEYFRAMES
-===================================== */
+/* Animations */
 
 @keyframes hydroDrift {
-
     0% {
         background-position: 0% 50%;
     }
@@ -180,11 +162,9 @@ st.markdown("""
     100% {
         background-position: 0% 50%;
     }
-
 }
 
 @keyframes liquidFloat {
-
     0% {
         transform: translate(-2%, 2%) scale(1);
     }
@@ -196,11 +176,9 @@ st.markdown("""
     100% {
         transform: translate(-3%, 1%) scale(1.03);
     }
-
 }
 
 @keyframes bubbleRise {
-
     from {
         background-position:
             20px 100%,
@@ -214,13 +192,10 @@ st.markdown("""
             80px -150%,
             130px -180%;
     }
-
 }
 
 
-/* =====================================
-   MAIN CONTENT
-===================================== */
+/* Main content */
 
 .main .block-container {
     position: relative;
@@ -231,9 +206,7 @@ st.markdown("""
 }
 
 
-/* =====================================
-   TEXT
-===================================== */
+/* Text */
 
 h1, h2, h3, h4, h5 {
     color: var(--text-color) !important;
@@ -244,9 +217,7 @@ p, label {
 }
 
 
-/* =====================================
-   HEADER
-===================================== */
+/* Header */
 
 .hydra-title {
     color: var(--primary-color);
@@ -257,25 +228,21 @@ p, label {
 
     margin-bottom: 0;
 
-    text-shadow:
-        0 0 18px rgba(52,211,153,0.20);
+    text-shadow: 0 0 18px rgba(52,211,153,0.20);
 }
 
 .hydra-subtitle {
     color: var(--text-color);
-
     opacity: 0.70;
 
     font-size: 16px;
 
     margin-top: 5px;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
 }
 
 
-/* =====================================
-   SECTION TITLES
-===================================== */
+/* Section titles */
 
 .section-title {
     color: var(--primary-color);
@@ -288,9 +255,7 @@ p, label {
 }
 
 
-/* =====================================
-   METRIC CARDS
-===================================== */
+/* Metric cards */
 
 [data-testid="stMetric"] {
     background: var(--secondary-background-color);
@@ -306,21 +271,16 @@ p, label {
 
     padding: 18px;
 
-    box-shadow:
-        0 5px 18px rgba(0,0,0,0.08);
+    box-shadow: 0 5px 18px rgba(0,0,0,0.08);
 
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 
-    transition:
-        transform 0.3s ease,
-        border-color 0.3s ease;
+    transition: transform 0.3s ease;
 }
 
 [data-testid="stMetric"]:hover {
     transform: translateY(-3px);
-
-    border-color: var(--primary-color);
 }
 
 [data-testid="stMetricLabel"] {
@@ -334,34 +294,10 @@ p, label {
     font-weight: 800;
 }
 
-[data-testid="stMetricDelta"] {
-    color: var(--text-color) !important;
-}
 
+/* Dataframe */
 
-/* =====================================
-   DATAFRAME
-===================================== */
-
-[data-testid="stDataFrame"] {
-    background: var(--secondary-background-color);
-
-    border: 1px solid
-        color-mix(
-            in srgb,
-            var(--primary-color) 25%,
-            transparent
-        );
-
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-
-/* =====================================
-   TABLE
-===================================== */
-
+[data-testid="stDataFrame"],
 [data-testid="stTable"] {
     background: var(--secondary-background-color);
 
@@ -377,27 +313,14 @@ p, label {
 }
 
 
-/* =====================================
-   ALERTS
-===================================== */
+/* Alerts */
 
 [data-testid="stAlert"] {
-    background: var(--secondary-background-color);
-
-    border: 1px solid
-        color-mix(
-            in srgb,
-            var(--primary-color) 25%,
-            transparent
-        );
-
     border-radius: 12px;
 }
 
 
-/* =====================================
-   INPUTS
-===================================== */
+/* Inputs */
 
 [data-baseweb="input"] {
     background-color: var(--secondary-background-color);
@@ -405,9 +328,7 @@ p, label {
 }
 
 
-/* =====================================
-   DIVIDER
-===================================== */
+/* Divider */
 
 hr {
     border-color:
@@ -419,9 +340,7 @@ hr {
 }
 
 
-/* =====================================
-   CAPTION
-===================================== */
+/* Caption */
 
 [data-testid="stCaptionContainer"] {
     color: var(--text-color) !important;
@@ -429,34 +348,7 @@ hr {
 }
 
 
-/* =====================================
-   BUTTON
-===================================== */
-
-.stButton button {
-    background: linear-gradient(
-        90deg,
-        var(--primary-color),
-        #0891B2
-    );
-
-    color: white;
-
-    border: none;
-    border-radius: 10px;
-
-    font-weight: 600;
-}
-
-.stButton button:hover {
-    filter: brightness(1.08);
-    color: white;
-}
-
-
-/* =====================================
-   EXPANDER
-===================================== */
+/* Expander */
 
 [data-testid="stExpander"] {
     background: var(--secondary-background-color);
@@ -472,9 +364,67 @@ hr {
 }
 
 
-/* =====================================
-   FOOTER
-===================================== */
+/* Custom status cards */
+
+.status-card {
+    background: var(--secondary-background-color);
+
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+
+    border-radius: 14px;
+
+    padding: 17px;
+
+    min-height: 105px;
+}
+
+.status-label {
+    font-size: 13px;
+    opacity: 0.70;
+    margin-bottom: 8px;
+}
+
+.status-value {
+    font-size: 19px;
+    font-weight: 750;
+    color: var(--primary-color);
+}
+
+.alert-card {
+    background: var(--secondary-background-color);
+
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+
+    border-radius: 12px;
+
+    padding: 14px 16px;
+
+    margin-bottom: 10px;
+}
+
+.alert-title {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.alert-description {
+    font-size: 13px;
+    opacity: 0.72;
+    margin-top: 5px;
+}
+
+
+/* Footer */
 
 .footer {
     text-align: center;
@@ -485,6 +435,17 @@ hr {
     font-size: 13px;
 
     padding-top: 30px;
+}
+
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .stApp,
+    .stApp::before,
+    .stApp::after {
+        animation: none !important;
+    }
 }
 
 </style>
@@ -542,29 +503,20 @@ def load_models():
 # ==========================================
 
 if not DATA_PATH.exists():
-
     st.error("Dataset file hydra_period71.csv not found.")
-
     st.stop()
 
-
 if not MODEL_PATH.exists():
-
     st.error("Model file hydra_linear_regression.pkl not found.")
-
     st.stop()
 
 
 try:
-
     df = load_data()
-
     models = load_models()
 
 except Exception as error:
-
     st.error(f"Unable to load project files: {error}")
-
     st.stop()
 
 
@@ -586,16 +538,11 @@ missing_columns = [
 ]
 
 if missing_columns:
-
     st.error(f"Missing columns: {missing_columns}")
-
     st.stop()
 
-
 if len(df) < 6:
-
     st.error("At least 6 records are required.")
-
     st.stop()
 
 
@@ -615,9 +562,183 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.success("Machine Learning models loaded successfully!")
+st.info(
+    "DEVELOPMENT MODE | Dashboard currently uses sample dataset. "
+    "Live sensor and cloud integration are not connected yet."
+)
 
-st.success("Sample dataset loaded successfully!")
+
+# ==========================================
+# SYSTEM OVERVIEW
+# ==========================================
+
+st.markdown(
+    '<div class="section-title">'
+    '⚙️ System Overview'
+    '</div>',
+    unsafe_allow_html=True
+)
+
+system_col1, system_col2, system_col3, system_col4 = st.columns(4)
+
+system_status = [
+    ("☁️ Cloud Connection", "Not Connected"),
+    ("📡 Sensor Connection", "Awaiting Data"),
+    ("🚰 Pump Status", "Awaiting Data"),
+    ("📊 Data Source", "Sample Dataset")
+]
+
+for column, (label, value) in zip(
+    [system_col1, system_col2, system_col3, system_col4],
+    system_status
+):
+
+    with column:
+
+        st.markdown(
+            f"""
+            <div class="status-card">
+                <div class="status-label">{label}</div>
+                <div class="status-value">{value}</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+
+st.caption(
+    "System connection statuses will be updated after IoT and cloud integration."
+)
+
+
+# ==========================================
+# ALERT CENTRE
+# ==========================================
+
+st.markdown("---")
+
+st.markdown(
+    '<div class="section-title">'
+    '🔔 Alert & Notification Centre'
+    '</div>',
+    unsafe_allow_html=True
+)
+
+st.write(
+    "Monitor important water quality conditions and system alerts."
+)
+
+
+# ==========================================
+# ALERT CONFIGURATION
+# ==========================================
+
+alert_parameters = [
+
+    {
+        "name": "pH Level",
+        "description": "Operating thresholds have not been confirmed.",
+        "status": "Awaiting Configuration",
+        "icon": "🧪"
+    },
+
+    {
+        "name": "TDS Level",
+        "description": "Nutrient concentration thresholds have not been confirmed.",
+        "status": "Awaiting Configuration",
+        "icon": "⚡"
+    },
+
+    {
+        "name": "Water Temperature",
+        "description": "Temperature thresholds have not been confirmed.",
+        "status": "Awaiting Configuration",
+        "icon": "🌡️"
+    },
+
+    {
+        "name": "Water Level",
+        "description": "Tank dimensions and water-level limits are not available yet.",
+        "status": "Awaiting Configuration",
+        "icon": "💧"
+    },
+
+    {
+        "name": "Pump Status",
+        "description": "Pump status data has not been connected.",
+        "status": "Awaiting Data",
+        "icon": "🚰"
+    },
+
+    {
+        "name": "Sensor Connection",
+        "description": "Live sensor communication has not been connected.",
+        "status": "Awaiting Integration",
+        "icon": "📡"
+    }
+
+]
+
+
+alert_col1, alert_col2 = st.columns(2)
+
+for index, alert in enumerate(alert_parameters):
+
+    target_column = (
+        alert_col1 if index % 2 == 0 else alert_col2
+    )
+
+    with target_column:
+
+        st.markdown(
+            f"""
+            <div class="alert-card">
+                <div class="alert-title">
+                    {alert['icon']} {alert['name']}
+                </div>
+                <div class="alert-description">
+                    {alert['description']}
+                </div>
+                <div class="alert-description">
+                    <b>Status:</b> {alert['status']}
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+
+st.info(
+    "Alert thresholds are pending confirmation from the hydroponic system design. "
+    "No normal, warning or critical classification is being applied yet."
+)
+
+
+# ==========================================
+# ALERT HISTORY
+# ==========================================
+
+with st.expander("📋 Alert History", expanded=False):
+
+    st.caption(
+        "Alert history will appear here after live sensor monitoring is implemented."
+    )
+
+    empty_alert_history = pd.DataFrame(
+        columns=[
+            "Timestamp",
+            "Parameter",
+            "Reading",
+            "Severity",
+            "Status"
+        ]
+    )
+
+    st.dataframe(
+        empty_alert_history,
+        use_container_width=True,
+        hide_index=True
+    )
 
 
 # ==========================================
@@ -639,6 +760,8 @@ latest_temp = float(latest_data["water_temp"])
 # WATER QUALITY MONITORING
 # ==========================================
 
+st.markdown("---")
+
 st.markdown(
     '<div class="section-title">'
     '🌱 Water Quality Monitoring'
@@ -649,36 +772,19 @@ st.markdown(
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-
-    st.metric(
-        "💧 Water Level",
-        "-- cm"
-    )
+    st.metric("💧 Water Level", "-- cm")
 
 with col2:
-
-    st.metric(
-        "⚡ TDS",
-        f"{latest_tds:.2f} ppm"
-    )
+    st.metric("⚡ TDS", f"{latest_tds:.2f} ppm")
 
 with col3:
-
-    st.metric(
-        "🧪 pH Level",
-        f"{latest_ph:.2f}"
-    )
+    st.metric("🧪 pH Level", f"{latest_ph:.2f}")
 
 with col4:
+    st.metric("🌡️ Water Temperature", f"{latest_temp:.2f} °C")
 
-    st.metric(
-        "🌡️ Water Temperature",
-        f"{latest_temp:.2f} °C"
-    )
 
-st.caption(
-    f"Latest dataset reading: {latest_time}"
-)
+st.caption(f"Latest sample reading: {latest_time}")
 
 st.caption(
     "Water level data is currently unavailable in the sample dataset."
@@ -701,25 +807,17 @@ st.markdown(
 data_col1, data_col2, data_col3 = st.columns(3)
 
 with data_col1:
-
-    st.metric(
-        "Total Records",
-        f"{len(df):,}"
-    )
+    st.metric("Total Records", f"{len(df):,}")
 
 with data_col2:
-
-    st.metric(
-        "Parameters",
-        "3"
-    )
+    st.metric("Parameters", "3")
 
 with data_col3:
-
     st.metric(
         "Latest Reading",
         latest_time.strftime("%d %b %Y, %H:%M")
     )
+
 
 st.markdown("#### Dataset Preview")
 
@@ -833,29 +931,23 @@ def analyse_trend(data, column, tolerance):
     values = data[column].dropna()
 
     if len(values) < 2:
-
         return None
 
     starting = float(values.iloc[0])
-
     latest = float(values.iloc[-1])
 
     minimum = float(values.min())
-
     maximum = float(values.max())
 
     difference = latest - starting
 
     if abs(difference) <= tolerance:
-
         direction = "Relatively Stable"
 
     elif difference > 0:
-
         direction = "Increasing"
 
     else:
-
         direction = "Decreasing"
 
     return {
@@ -903,12 +995,9 @@ for column, settings in trend_settings.items():
 
 
 stable_count = sum(
-
     1 for result in trend_results.values()
-
     if result is not None
     and result["direction"] == "Relatively Stable"
-
 )
 
 
@@ -993,9 +1082,7 @@ tds_trend = trend_results["TDS"]
 
 if tds_trend:
 
-    st.write(
-        f"**Trend:** {tds_trend['direction']}"
-    )
+    st.write(f"**Trend:** {tds_trend['direction']}")
 
     st.caption(
         f"Starting: {tds_trend['starting']:.2f} ppm | "
@@ -1028,9 +1115,7 @@ ph_trend = trend_results["water_pH"]
 
 if ph_trend:
 
-    st.write(
-        f"**Trend:** {ph_trend['direction']}"
-    )
+    st.write(f"**Trend:** {ph_trend['direction']}")
 
     st.caption(
         f"Starting: {ph_trend['starting']:.2f} | "
@@ -1063,9 +1148,7 @@ temp_trend = trend_results["water_temp"]
 
 if temp_trend:
 
-    st.write(
-        f"**Trend:** {temp_trend['direction']}"
-    )
+    st.write(f"**Trend:** {temp_trend['direction']}")
 
     st.caption(
         f"Starting: {temp_trend['starting']:.2f} °C | "
@@ -1136,11 +1219,9 @@ feature_names = [
 # ==========================================
 
 feature_values = [
-
     latest_ph,
     latest_tds,
     latest_temp
-
 ]
 
 
@@ -1192,7 +1273,6 @@ try:
 except Exception as error:
 
     st.error(f"Prediction error: {error}")
-
     st.stop()
 
 
@@ -1247,15 +1327,12 @@ def prediction_insight(
     difference = predicted - current
 
     if abs(difference) <= tolerance:
-
         message = f"{name} is predicted to remain relatively stable."
 
     elif difference > 0:
-
         message = f"{name} is predicted to increase."
 
     else:
-
         message = f"{name} is predicted to decrease."
 
     return (
@@ -1311,8 +1388,6 @@ def create_forecast_chart(
 
     fig = go.Figure()
 
-    # Historical line
-
     fig.add_trace(
 
         go.Scatter(
@@ -1334,14 +1409,10 @@ def create_forecast_chart(
 
     )
 
-    # Prediction timestamp
-
     prediction_time = (
         data["created_date"].iloc[-1]
         + pd.Timedelta(minutes=5)
     )
-
-    # Forecast connection
 
     fig.add_trace(
 
@@ -1370,8 +1441,6 @@ def create_forecast_chart(
         )
 
     )
-
-    # Prediction point
 
     fig.add_trace(
 
