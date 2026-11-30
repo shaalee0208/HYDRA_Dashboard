@@ -12,30 +12,38 @@ from pathlib import Path
 # ==========================================
 
 st.set_page_config(
-    page_title="HYDRA | HydroDrift Dashboard",
+    page_title="HYDRA | Smart Hydroponic Dashboard",
     page_icon="💧",
     layout="wide"
 )
 
 
 # ==========================================
-# HYDRA CHLOROPHYLLOW THEME
+# STREAMLIT THEME COLORS
 # ==========================================
 
-BG = "#081210"
-CARD = "rgba(15,32,28,0.82)"
-CARD_SOLID = "#0F201C"
-PRIMARY = "#34D399"
-SECONDARY = "#0891B2"
-TEXT = "#ECFDF5"
-MUTED = "#A7BDB5"
-BORDER = "rgba(52,211,153,0.20)"
-GRID = "#29443A"
-ALERT = "#FB923C"
-SURFACE = "#142B24"
+# Read the theme configured in Streamlit.
+# CSS variables below adapt to the active Streamlit theme.
 
-PLOT_BG = "#0F201C"
-PAPER_BG = "#081210"
+THEME_BASE = st.get_option("theme.base") or "light"
+
+if THEME_BASE == "dark":
+    PLOT_TEXT = "#ECFDF5"
+    PLOT_MUTED = "#A7BDB5"
+    PLOT_BG = "rgba(0,0,0,0)"
+    PLOT_GRID = "rgba(167,189,181,0.18)"
+    PLOT_CARD = "#0F201C"
+else:
+    PLOT_TEXT = "#0F2922"
+    PLOT_MUTED = "#64776F"
+    PLOT_BG = "rgba(0,0,0,0)"
+    PLOT_GRID = "rgba(100,119,111,0.18)"
+    PLOT_CARD = "#FFFFFF"
+
+
+PRIMARY = st.get_option("theme.primaryColor") or "#059669"
+SECONDARY = "#0891B2"
+ALERT = "#F59E0B"
 
 
 # ==========================================
@@ -46,41 +54,47 @@ st.markdown("""
 <style>
 
 /* =====================================
-   GLOBAL BACKGROUND
+   GLOBAL STREAMLIT THEME
 ===================================== */
 
 .stApp {
-    background:
+    background-color: var(--background-color);
+
+    background-image:
         radial-gradient(
             circle at 15% 20%,
-            rgba(16,185,129,0.20),
+            rgba(52,211,153,0.13),
             transparent 35%
         ),
         radial-gradient(
             circle at 85% 75%,
-            rgba(8,145,178,0.18),
+            rgba(8,145,178,0.12),
             transparent 38%
         ),
         linear-gradient(
             135deg,
-            #081210,
-            #0A1F18,
-            #0B2420,
-            #081210
+            var(--background-color),
+            var(--secondary-background-color),
+            var(--background-color)
         );
 
     background-size: 200% 200%;
+
     animation: hydroDrift 22s ease-in-out infinite;
+
+    color: var(--text-color);
 }
 
+
 /* =====================================
-   LIQUID FLOATING ORBS
+   FLOATING LIQUID ORBS
 ===================================== */
 
 .stApp::before {
     content: "";
     position: fixed;
     inset: 0;
+
     pointer-events: none;
     z-index: 0;
 
@@ -92,7 +106,7 @@ st.markdown("""
         ),
         radial-gradient(
             circle at 80% 20%,
-            rgba(8,145,178,0.13),
+            rgba(8,145,178,0.12),
             transparent 28%
         );
 
@@ -102,6 +116,7 @@ st.markdown("""
         liquidFloat 25s ease-in-out infinite alternate;
 }
 
+
 /* =====================================
    RISING MICRO-BUBBLES
 ===================================== */
@@ -110,18 +125,19 @@ st.markdown("""
     content: "";
     position: fixed;
     inset: 0;
+
     pointer-events: none;
     z-index: 0;
 
     background-image:
         radial-gradient(
             circle,
-            rgba(167,243,208,0.25) 2px,
+            rgba(52,211,153,0.25) 2px,
             transparent 3px
         ),
         radial-gradient(
             circle,
-            rgba(103,232,249,0.20) 2px,
+            rgba(8,145,178,0.20) 2px,
             transparent 3px
         ),
         radial-gradient(
@@ -145,6 +161,7 @@ st.markdown("""
 
     opacity: 0.55;
 }
+
 
 /* =====================================
    ANIMATION KEYFRAMES
@@ -200,6 +217,7 @@ st.markdown("""
 
 }
 
+
 /* =====================================
    MAIN CONTENT
 ===================================== */
@@ -212,62 +230,84 @@ st.markdown("""
     padding-bottom: 3rem;
 }
 
+
 /* =====================================
    TEXT
 ===================================== */
 
 h1, h2, h3, h4, h5 {
-    color: #ECFDF5 !important;
+    color: var(--text-color) !important;
 }
 
-p, label, span {
-    color: #ECFDF5;
+p, label {
+    color: var(--text-color);
 }
+
 
 /* =====================================
    HEADER
 ===================================== */
 
 .hydra-title {
-    color: #34D399;
+    color: var(--primary-color);
+
     font-size: 42px;
     font-weight: 800;
     letter-spacing: 1.5px;
+
     margin-bottom: 0;
-    text-shadow: 0 0 18px rgba(52,211,153,0.25);
+
+    text-shadow:
+        0 0 18px rgba(52,211,153,0.20);
 }
 
 .hydra-subtitle {
-    color: #A7BDB5;
+    color: var(--text-color);
+
+    opacity: 0.70;
+
     font-size: 16px;
+
     margin-top: 5px;
     margin-bottom: 25px;
 }
+
 
 /* =====================================
    SECTION TITLES
 ===================================== */
 
 .section-title {
-    color: #34D399;
+    color: var(--primary-color);
+
     font-size: 23px;
     font-weight: 750;
+
     margin-top: 20px;
     margin-bottom: 15px;
 }
+
 
 /* =====================================
    METRIC CARDS
 ===================================== */
 
 [data-testid="stMetric"] {
-    background: rgba(15,32,28,0.82);
-    border: 1px solid rgba(52,211,153,0.20);
+    background: var(--secondary-background-color);
+
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+
     border-radius: 16px;
+
     padding: 18px;
 
     box-shadow:
-        0 5px 18px rgba(0,0,0,0.15);
+        0 5px 18px rgba(0,0,0,0.08);
 
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -279,79 +319,115 @@ p, label, span {
 
 [data-testid="stMetric"]:hover {
     transform: translateY(-3px);
-    border-color: rgba(52,211,153,0.55);
+
+    border-color: var(--primary-color);
 }
 
 [data-testid="stMetricLabel"] {
-    color: #A7BDB5 !important;
+    color: var(--text-color) !important;
+    opacity: 0.75;
     font-weight: 600;
 }
 
 [data-testid="stMetricValue"] {
-    color: #34D399 !important;
+    color: var(--primary-color) !important;
     font-weight: 800;
 }
 
 [data-testid="stMetricDelta"] {
-    color: #A7BDB5 !important;
+    color: var(--text-color) !important;
 }
+
 
 /* =====================================
    DATAFRAME
 ===================================== */
 
 [data-testid="stDataFrame"] {
-    background: rgba(15,32,28,0.82);
-    border: 1px solid rgba(52,211,153,0.20);
+    background: var(--secondary-background-color);
+
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+
     border-radius: 14px;
     overflow: hidden;
 }
+
 
 /* =====================================
    TABLE
 ===================================== */
 
 [data-testid="stTable"] {
-    background: rgba(15,32,28,0.82);
-    border: 1px solid rgba(52,211,153,0.20);
+    background: var(--secondary-background-color);
+
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+
     border-radius: 14px;
     overflow: hidden;
 }
 
+
 /* =====================================
-   ALERT
+   ALERTS
 ===================================== */
 
 [data-testid="stAlert"] {
-    background: rgba(15,32,28,0.88);
-    border: 1px solid rgba(52,211,153,0.20);
+    background: var(--secondary-background-color);
+
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+
     border-radius: 12px;
 }
 
+
 /* =====================================
-   INPUT
+   INPUTS
 ===================================== */
 
 [data-baseweb="input"] {
-    background-color: #0F201C;
+    background-color: var(--secondary-background-color);
     border-radius: 10px;
 }
+
 
 /* =====================================
    DIVIDER
 ===================================== */
 
 hr {
-    border-color: rgba(52,211,153,0.20);
+    border-color:
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
 }
+
 
 /* =====================================
    CAPTION
 ===================================== */
 
 [data-testid="stCaptionContainer"] {
-    color: #A7BDB5 !important;
+    color: var(--text-color) !important;
+    opacity: 0.70;
 }
+
 
 /* =====================================
    BUTTON
@@ -360,13 +436,15 @@ hr {
 .stButton button {
     background: linear-gradient(
         90deg,
-        #34D399,
+        var(--primary-color),
         #0891B2
     );
 
     color: white;
+
     border: none;
     border-radius: 10px;
+
     font-weight: 600;
 }
 
@@ -375,15 +453,24 @@ hr {
     color: white;
 }
 
+
 /* =====================================
    EXPANDER
 ===================================== */
 
 [data-testid="stExpander"] {
-    background: rgba(15,32,28,0.82);
-    border: 1px solid rgba(52,211,153,0.20);
+    background: var(--secondary-background-color);
+
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+
     border-radius: 12px;
 }
+
 
 /* =====================================
    FOOTER
@@ -391,8 +478,12 @@ hr {
 
 .footer {
     text-align: center;
-    color: #A7BDB5;
+
+    color: var(--text-color);
+    opacity: 0.70;
+
     font-size: 13px;
+
     padding-top: 30px;
 }
 
@@ -520,22 +611,6 @@ st.markdown(
 st.markdown(
     '<div class="hydra-subtitle">'
     'Smart Hydroponic Water and Nutrient Monitoring System'
-    '</div>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    '<div style="'
-    'display:inline-block;'
-    'padding:7px 14px;'
-    'border-radius:20px;'
-    'background:rgba(15,32,28,0.82);'
-    'border:1px solid rgba(52,211,153,0.20);'
-    'color:#34D399;'
-    'font-weight:700;'
-    'font-size:13px;'
-    'margin-bottom:12px;">'
-    'HydroDrift | ChlorophyllGlow'
     '</div>',
     unsafe_allow_html=True
 )
@@ -676,38 +751,38 @@ def apply_chart_theme(
         title=dict(
             text=title,
             font=dict(
-                color=TEXT,
+                color=PLOT_TEXT,
                 size=18
             )
         ),
 
-        paper_bgcolor=PAPER_BG,
+        paper_bgcolor=PLOT_BG,
 
         plot_bgcolor=PLOT_BG,
 
         font=dict(
-            color=TEXT,
+            color=PLOT_TEXT,
             family="Arial"
         ),
 
         xaxis=dict(
             title=x_title,
-            color=MUTED,
-            gridcolor=GRID,
-            linecolor=BORDER,
-            zerolinecolor=BORDER
+            color=PLOT_MUTED,
+            gridcolor=PLOT_GRID,
+            linecolor=PLOT_GRID,
+            zerolinecolor=PLOT_GRID
         ),
 
         yaxis=dict(
             title=y_title,
-            color=MUTED,
-            gridcolor=GRID,
-            linecolor=BORDER,
-            zerolinecolor=BORDER
+            color=PLOT_MUTED,
+            gridcolor=PLOT_GRID,
+            linecolor=PLOT_GRID,
+            zerolinecolor=PLOT_GRID
         ),
 
         legend=dict(
-            font=dict(color=TEXT),
+            font=dict(color=PLOT_TEXT),
             bgcolor="rgba(0,0,0,0)"
         ),
 
@@ -716,8 +791,8 @@ def apply_chart_theme(
         hovermode="x unified",
 
         hoverlabel=dict(
-            bgcolor=CARD_SOLID,
-            font_color=TEXT,
+            bgcolor=PLOT_CARD,
+            font_color=PLOT_TEXT,
             bordercolor=PRIMARY
         ),
 
@@ -1428,9 +1503,8 @@ st.warning(
 st.markdown(
     """
     <div class="footer">
-        <b>HYDRA | HydroDrift Dashboard</b><br>
-        Smart Hydroponic Water and Nutrient Monitoring System<br>
-        Powered by ChlorophyllGlow Theme
+        <b>HYDRA | Smart Hydroponic Dashboard</b><br>
+        Smart Hydroponic Water and Nutrient Monitoring System
     </div>
     """,
     unsafe_allow_html=True
