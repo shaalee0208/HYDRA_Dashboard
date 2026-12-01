@@ -844,6 +844,16 @@ def apply_chart_theme(
     height=350
 ):
 
+    legend_text_color = (
+        "#ECFDF5" if THEME_BASE == "dark" else "#0F2922"
+    )
+
+    legend_background = (
+        "rgba(15,32,28,0.75)"
+        if THEME_BASE == "dark"
+        else "rgba(255,255,255,0.75)"
+    )
+
     fig.update_layout(
 
         title=dict(
@@ -879,9 +889,26 @@ def apply_chart_theme(
             zerolinecolor=PLOT_GRID
         ),
 
+        # LEGEND VISIBILITY FIX
         legend=dict(
-            font=dict(color=PLOT_TEXT),
-            bgcolor="rgba(0,0,0,0)"
+            font=dict(
+                color=legend_text_color,
+                size=13,
+                family="Arial"
+            ),
+
+            bgcolor=legend_background,
+
+            bordercolor=PLOT_GRID,
+            borderwidth=1,
+
+            orientation="h",
+
+            yanchor="bottom",
+            y=1.02,
+
+            xanchor="right",
+            x=1
         ),
 
         height=height,
@@ -897,7 +924,7 @@ def apply_chart_theme(
         margin=dict(
             l=30,
             r=30,
-            t=65,
+            t=85,
             b=40
         )
 
