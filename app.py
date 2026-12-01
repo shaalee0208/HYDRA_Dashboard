@@ -27,7 +27,9 @@ BASE_DIR = Path(__file__).parent
 
 DATA_PATH = BASE_DIR / "hydra_period71.csv"
 MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
-LOGO_PATH = BASE_DIR / "Gemini_Generated_Image_xk1t2zxk1t2zxk1.jpg"
+
+# Updated logo filename from GitHub
+LOGO_PATH = BASE_DIR / "Gemini_Generated_Image_xk1t2zxk1t2zxk1t.jpg"
 
 
 # ==========================================
@@ -65,7 +67,7 @@ def get_logo_base64():
     with open(LOGO_PATH, "rb") as image_file:
         return base64.b64encode(
             image_file.read()
-        ).decode()
+        ).decode("utf-8")
 
 
 logo_base64 = get_logo_base64()
@@ -105,7 +107,6 @@ st.markdown("""
 
     background-size: 200% 200%;
     animation: hydroDrift 22s ease-in-out infinite;
-
     color: var(--text-color);
 }
 
@@ -204,10 +205,6 @@ h1, h2, h3, h4, h5 {
     color: var(--text-color) !important;
 }
 
-p, label {
-    color: var(--text-color);
-}
-
 
 /* =====================================
    STICKY HEADER
@@ -226,7 +223,6 @@ p, label {
     margin-bottom: 22px;
 
     background: var(--secondary-background-color);
-
     background: color-mix(
         in srgb,
         var(--secondary-background-color) 88%,
@@ -251,27 +247,22 @@ p, label {
 .hydra-logo {
     width: 76px;
     height: 76px;
-
     object-fit: contain;
     border-radius: 50%;
-
     flex-shrink: 0;
 }
 
 .hydra-header-title {
     color: var(--primary-color);
-
     font-size: 32px;
     font-weight: 850;
     letter-spacing: 1.5px;
-
     line-height: 1.1;
 }
 
 .hydra-header-subtitle {
     color: var(--text-color);
     opacity: 0.75;
-
     font-size: 13px;
     margin-top: 5px;
 }
@@ -279,7 +270,6 @@ p, label {
 .hydra-header-fallback {
     width: 76px;
     height: 76px;
-
     border-radius: 50%;
 
     display: flex;
@@ -287,7 +277,6 @@ p, label {
     justify-content: center;
 
     background: rgba(52,211,153,0.15);
-
     font-size: 35px;
     flex-shrink: 0;
 }
@@ -299,10 +288,8 @@ p, label {
 
 .section-title {
     color: var(--primary-color);
-
     font-size: 23px;
     font-weight: 750;
-
     margin-top: 20px;
     margin-bottom: 15px;
 }
@@ -394,7 +381,6 @@ p, label {
         );
 
     border-radius: 12px;
-
     padding: 14px 16px;
     margin-bottom: 10px;
 }
@@ -456,10 +442,8 @@ hr {
 
 .footer {
     text-align: center;
-
     color: var(--text-color);
     opacity: 0.70;
-
     font-size: 13px;
     padding-top: 30px;
 }
@@ -509,34 +493,36 @@ hr {
 
 
 # ==========================================
-# STICKY HEADER DISPLAY
+# HEADER DISPLAY
 # ==========================================
 
 if logo_base64:
 
     header_logo = f"""
-        <img
-            class="hydra-logo"
-            src="data:image/jpeg;base64,{logo_base64}"
-        >
+    <img
+        class="hydra-logo"
+        src="data:image/jpeg;base64,{logo_base64}"
+        alt="HYDRA Logo"
+    >
     """
 
 else:
 
     header_logo = """
-        <div class="hydra-header-fallback">💧</div>
+    <div class="hydra-header-fallback">
+        💧
+    </div>
     """
 
     st.warning(
         "HYDRA logo file not found. "
-        "Please upload the logo into the repository."
+        "Please check the logo filename in GitHub."
     )
 
 
 st.markdown(
     f"""
     <div class="hydra-header">
-
         {header_logo}
 
         <div>
@@ -548,7 +534,6 @@ st.markdown(
                 Smart Hydroponic Water and Nutrient Monitoring System
             </div>
         </div>
-
     </div>
     """,
     unsafe_allow_html=True
@@ -586,7 +571,6 @@ def load_data():
 
 @st.cache_resource
 def load_models():
-
     return joblib.load(MODEL_PATH)
 
 
@@ -704,7 +688,6 @@ st.write(
     "Monitor important water quality conditions and system alerts."
 )
 
-
 alert_parameters = [
 
     {
@@ -751,7 +734,6 @@ alert_parameters = [
 
 ]
 
-
 alert_col1, alert_col2 = st.columns(2)
 
 for index, alert in enumerate(alert_parameters):
@@ -780,7 +762,6 @@ for index, alert in enumerate(alert_parameters):
             """,
             unsafe_allow_html=True
         )
-
 
 st.info(
     "Alert thresholds are pending confirmation from the "
@@ -1045,7 +1026,6 @@ trend_settings = {
 
 }
 
-
 trend_results = {}
 
 for column, settings in trend_settings.items():
@@ -1062,7 +1042,6 @@ stable_count = sum(
     if result is not None
     and result["direction"] == "Relatively Stable"
 )
-
 
 if stable_count == 3:
 
@@ -1285,13 +1264,11 @@ feature_values = [
     latest_temp
 ]
 
-
 for lag in range(1, 6):
 
     feature_values.append(
         float(df.iloc[-(lag + 1)]["water_pH"])
     )
-
 
 for lag in range(1, 6):
 
@@ -1299,13 +1276,11 @@ for lag in range(1, 6):
         float(df.iloc[-(lag + 1)]["TDS"])
     )
 
-
 for lag in range(1, 6):
 
     feature_values.append(
         float(df.iloc[-(lag + 1)]["water_temp"])
     )
-
 
 X_latest = pd.DataFrame(
     [feature_values],
@@ -1543,7 +1518,6 @@ def create_forecast_chart(
 st.markdown("---")
 
 st.markdown("#### 📉 Forecast Visualization")
-
 
 forecast_ph = create_forecast_chart(
     history,
