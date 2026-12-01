@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 import joblib
+import base64
 
 from pathlib import Path
 
@@ -19,7 +20,18 @@ st.set_page_config(
 
 
 # ==========================================
-# STREAMLIT THEME COLORS
+# FILE PATHS
+# ==========================================
+
+BASE_DIR = Path(__file__).parent
+
+DATA_PATH = BASE_DIR / "hydra_period71.csv"
+MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
+LOGO_PATH = BASE_DIR / "Gemini_Generated_Image_xk1t2zxk1t2zxk1.jpg"
+
+
+# ==========================================
+# THEME COLORS
 # ==========================================
 
 THEME_BASE = st.get_option("theme.base") or "light"
@@ -37,17 +49,38 @@ else:
     PLOT_GRID = "rgba(100,119,111,0.18)"
     PLOT_CARD = "#FFFFFF"
 
-
 PRIMARY = st.get_option("theme.primaryColor") or "#059669"
 ALERT = "#F59E0B"
 
 
 # ==========================================
-# HYDRODRIFT ANIMATED BACKGROUND
+# LOAD LOGO
+# ==========================================
+
+def get_logo_base64():
+
+    if not LOGO_PATH.exists():
+        return None
+
+    with open(LOGO_PATH, "rb") as image_file:
+        return base64.b64encode(
+            image_file.read()
+        ).decode()
+
+
+logo_base64 = get_logo_base64()
+
+
+# ==========================================
+# CUSTOM CSS
 # ==========================================
 
 st.markdown("""
 <style>
+
+/* =====================================
+   HYDRODRIFT BACKGROUND
+===================================== */
 
 .stApp {
     background-color: var(--background-color);
@@ -76,14 +109,10 @@ st.markdown("""
     color: var(--text-color);
 }
 
-
-/* Floating liquid orbs */
-
 .stApp::before {
     content: "";
     position: fixed;
     inset: 0;
-
     pointer-events: none;
     z-index: 0;
 
@@ -100,37 +129,20 @@ st.markdown("""
         );
 
     filter: blur(35px);
-
     animation: liquidFloat 25s ease-in-out infinite alternate;
 }
-
-
-/* Rising micro-bubbles */
 
 .stApp::after {
     content: "";
     position: fixed;
     inset: 0;
-
     pointer-events: none;
     z-index: 0;
 
     background-image:
-        radial-gradient(
-            circle,
-            rgba(52,211,153,0.25) 2px,
-            transparent 3px
-        ),
-        radial-gradient(
-            circle,
-            rgba(8,145,178,0.20) 2px,
-            transparent 3px
-        ),
-        radial-gradient(
-            circle,
-            rgba(52,211,153,0.18) 3px,
-            transparent 4px
-        );
+        radial-gradient(circle, rgba(52,211,153,0.25) 2px, transparent 3px),
+        radial-gradient(circle, rgba(8,145,178,0.20) 2px, transparent 3px),
+        radial-gradient(circle, rgba(52,211,153,0.18) 3px, transparent 4px);
 
     background-size:
         120px 180px,
@@ -143,39 +155,19 @@ st.markdown("""
         130px 120%;
 
     animation: bubbleRise 18s linear infinite;
-
     opacity: 0.55;
 }
 
-
-/* Animations */
-
 @keyframes hydroDrift {
-    0% {
-        background-position: 0% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%;
-    }
-
-    100% {
-        background-position: 0% 50%;
-    }
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
 @keyframes liquidFloat {
-    0% {
-        transform: translate(-2%, 2%) scale(1);
-    }
-
-    50% {
-        transform: translate(3%, -3%) scale(1.08);
-    }
-
-    100% {
-        transform: translate(-3%, 1%) scale(1.03);
-    }
+    0% { transform: translate(-2%, 2%) scale(1); }
+    50% { transform: translate(3%, -3%) scale(1.08); }
+    100% { transform: translate(-3%, 1%) scale(1.03); }
 }
 
 @keyframes bubbleRise {
@@ -195,18 +187,18 @@ st.markdown("""
 }
 
 
-/* Main content */
+/* =====================================
+   MAIN CONTENT
+===================================== */
 
 .main .block-container {
     position: relative;
     z-index: 1;
 
-    padding-top: 2rem;
+    padding-top: 1rem;
     padding-bottom: 3rem;
+    max-width: 1500px;
 }
-
-
-/* Text */
 
 h1, h2, h3, h4, h5 {
     color: var(--text-color) !important;
@@ -217,32 +209,93 @@ p, label {
 }
 
 
-/* Header */
+/* =====================================
+   STICKY HEADER
+===================================== */
 
-.hydra-title {
+.hydra-header {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    padding: 12px 22px;
+    margin-bottom: 22px;
+
+    background: var(--secondary-background-color);
+
+    background: color-mix(
+        in srgb,
+        var(--secondary-background-color) 88%,
+        transparent
+    );
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+
+    border-radius: 16px;
+
+    box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+}
+
+.hydra-logo {
+    width: 76px;
+    height: 76px;
+
+    object-fit: contain;
+    border-radius: 50%;
+
+    flex-shrink: 0;
+}
+
+.hydra-header-title {
     color: var(--primary-color);
 
-    font-size: 42px;
-    font-weight: 800;
+    font-size: 32px;
+    font-weight: 850;
     letter-spacing: 1.5px;
 
-    margin-bottom: 0;
-
-    text-shadow: 0 0 18px rgba(52,211,153,0.20);
+    line-height: 1.1;
 }
 
-.hydra-subtitle {
+.hydra-header-subtitle {
     color: var(--text-color);
-    opacity: 0.70;
+    opacity: 0.75;
 
-    font-size: 16px;
-
+    font-size: 13px;
     margin-top: 5px;
-    margin-bottom: 20px;
+}
+
+.hydra-header-fallback {
+    width: 76px;
+    height: 76px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(52,211,153,0.15);
+
+    font-size: 35px;
+    flex-shrink: 0;
 }
 
 
-/* Section titles */
+/* =====================================
+   SECTION TITLES
+===================================== */
 
 .section-title {
     color: var(--primary-color);
@@ -255,7 +308,9 @@ p, label {
 }
 
 
-/* Metric cards */
+/* =====================================
+   METRIC CARDS
+===================================== */
 
 [data-testid="stMetric"] {
     background: var(--secondary-background-color);
@@ -268,14 +323,11 @@ p, label {
         );
 
     border-radius: 16px;
-
     padding: 18px;
 
     box-shadow: 0 5px 18px rgba(0,0,0,0.08);
 
     backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-
     transition: transform 0.3s ease;
 }
 
@@ -295,76 +347,9 @@ p, label {
 }
 
 
-/* Dataframe */
-
-[data-testid="stDataFrame"],
-[data-testid="stTable"] {
-    background: var(--secondary-background-color);
-
-    border: 1px solid
-        color-mix(
-            in srgb,
-            var(--primary-color) 25%,
-            transparent
-        );
-
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-
-/* Alerts */
-
-[data-testid="stAlert"] {
-    border-radius: 12px;
-}
-
-
-/* Inputs */
-
-[data-baseweb="input"] {
-    background-color: var(--secondary-background-color);
-    border-radius: 10px;
-}
-
-
-/* Divider */
-
-hr {
-    border-color:
-        color-mix(
-            in srgb,
-            var(--primary-color) 25%,
-            transparent
-        );
-}
-
-
-/* Caption */
-
-[data-testid="stCaptionContainer"] {
-    color: var(--text-color) !important;
-    opacity: 0.70;
-}
-
-
-/* Expander */
-
-[data-testid="stExpander"] {
-    background: var(--secondary-background-color);
-
-    border: 1px solid
-        color-mix(
-            in srgb,
-            var(--primary-color) 25%,
-            transparent
-        );
-
-    border-radius: 12px;
-}
-
-
-/* Custom status cards */
+/* =====================================
+   STATUS CARDS
+===================================== */
 
 .status-card {
     background: var(--secondary-background-color);
@@ -377,9 +362,7 @@ hr {
         );
 
     border-radius: 14px;
-
     padding: 17px;
-
     min-height: 105px;
 }
 
@@ -395,6 +378,11 @@ hr {
     color: var(--primary-color);
 }
 
+
+/* =====================================
+   ALERT CARDS
+===================================== */
+
 .alert-card {
     background: var(--secondary-background-color);
 
@@ -408,7 +396,6 @@ hr {
     border-radius: 12px;
 
     padding: 14px 16px;
-
     margin-bottom: 10px;
 }
 
@@ -424,7 +411,48 @@ hr {
 }
 
 
-/* Footer */
+/* =====================================
+   DATAFRAME AND EXPANDER
+===================================== */
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    background: var(--secondary-background-color);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+[data-testid="stExpander"] {
+    background: var(--secondary-background-color);
+
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+
+    border-radius: 12px;
+}
+
+
+/* =====================================
+   OTHER ELEMENTS
+===================================== */
+
+hr {
+    border-color:
+        color-mix(
+            in srgb,
+            var(--primary-color) 25%,
+            transparent
+        );
+}
+
+[data-testid="stCaptionContainer"] {
+    color: var(--text-color) !important;
+    opacity: 0.70;
+}
 
 .footer {
     text-align: center;
@@ -433,12 +461,40 @@ hr {
     opacity: 0.70;
 
     font-size: 13px;
-
     padding-top: 30px;
 }
 
 
-/* Accessibility */
+/* =====================================
+   RESPONSIVE HEADER
+===================================== */
+
+@media (max-width: 600px) {
+
+    .hydra-header {
+        gap: 12px;
+        padding: 10px 12px;
+    }
+
+    .hydra-logo,
+    .hydra-header-fallback {
+        width: 58px;
+        height: 58px;
+    }
+
+    .hydra-header-title {
+        font-size: 25px;
+    }
+
+    .hydra-header-subtitle {
+        font-size: 11px;
+    }
+}
+
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
 
 @media (prefers-reduced-motion: reduce) {
     .stApp,
@@ -453,14 +509,50 @@ hr {
 
 
 # ==========================================
-# FILE PATHS
+# STICKY HEADER DISPLAY
 # ==========================================
 
-BASE_DIR = Path(__file__).parent
+if logo_base64:
 
-DATA_PATH = BASE_DIR / "hydra_period71.csv"
+    header_logo = f"""
+        <img
+            class="hydra-logo"
+            src="data:image/jpeg;base64,{logo_base64}"
+        >
+    """
 
-MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
+else:
+
+    header_logo = """
+        <div class="hydra-header-fallback">💧</div>
+    """
+
+    st.warning(
+        "HYDRA logo file not found. "
+        "Please upload the logo into the repository."
+    )
+
+
+st.markdown(
+    f"""
+    <div class="hydra-header">
+
+        {header_logo}
+
+        <div>
+            <div class="hydra-header-title">
+                HYDRA
+            </div>
+
+            <div class="hydra-header-subtitle">
+                Smart Hydroponic Water and Nutrient Monitoring System
+            </div>
+        </div>
+
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 
 # ==========================================
@@ -510,7 +602,6 @@ if not MODEL_PATH.exists():
     st.error("Model file hydra_linear_regression.pkl not found.")
     st.stop()
 
-
 try:
     df = load_data()
     models = load_models()
@@ -532,8 +623,7 @@ required_columns = [
 ]
 
 missing_columns = [
-    column
-    for column in required_columns
+    column for column in required_columns
     if column not in df.columns
 ]
 
@@ -547,20 +637,8 @@ if len(df) < 6:
 
 
 # ==========================================
-# HEADER
+# DATA SOURCE NOTICE
 # ==========================================
-
-st.markdown(
-    '<div class="hydra-title">💧 HYDRA</div>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    '<div class="hydra-subtitle">'
-    'Smart Hydroponic Water and Nutrient Monitoring System'
-    '</div>',
-    unsafe_allow_html=True
-)
 
 st.info(
     "DEVELOPMENT MODE | Dashboard currently uses sample dataset. "
@@ -573,13 +651,9 @@ st.info(
 # ==========================================
 
 st.markdown(
-    '<div class="section-title">'
-    '⚙️ System Overview'
-    '</div>',
+    '<div class="section-title">⚙️ System Overview</div>',
     unsafe_allow_html=True
 )
-
-system_col1, system_col2, system_col3, system_col4 = st.columns(4)
 
 system_status = [
     ("☁️ Cloud Connection", "Not Connected"),
@@ -588,8 +662,10 @@ system_status = [
     ("📊 Data Source", "Sample Dataset")
 ]
 
+system_columns = st.columns(4)
+
 for column, (label, value) in zip(
-    [system_col1, system_col2, system_col3, system_col4],
+    system_columns,
     system_status
 ):
 
@@ -605,9 +681,9 @@ for column, (label, value) in zip(
             unsafe_allow_html=True
         )
 
-
 st.caption(
-    "System connection statuses will be updated after IoT and cloud integration."
+    "System connection statuses will be updated after IoT "
+    "and cloud integration."
 )
 
 
@@ -628,10 +704,6 @@ st.write(
     "Monitor important water quality conditions and system alerts."
 )
 
-
-# ==========================================
-# ALERT CONFIGURATION
-# ==========================================
 
 alert_parameters = [
 
@@ -696,9 +768,11 @@ for index, alert in enumerate(alert_parameters):
                 <div class="alert-title">
                     {alert['icon']} {alert['name']}
                 </div>
+
                 <div class="alert-description">
                     {alert['description']}
                 </div>
+
                 <div class="alert-description">
                     <b>Status:</b> {alert['status']}
                 </div>
@@ -709,8 +783,9 @@ for index, alert in enumerate(alert_parameters):
 
 
 st.info(
-    "Alert thresholds are pending confirmation from the hydroponic system design. "
-    "No normal, warning or critical classification is being applied yet."
+    "Alert thresholds are pending confirmation from the "
+    "hydroponic system design. No normal, warning or critical "
+    "classification is being applied yet."
 )
 
 
@@ -721,7 +796,8 @@ st.info(
 with st.expander("📋 Alert History", expanded=False):
 
     st.caption(
-        "Alert history will appear here after live sensor monitoring is implemented."
+        "Alert history will appear here after live sensor "
+        "monitoring is implemented."
     )
 
     empty_alert_history = pd.DataFrame(
@@ -748,11 +824,8 @@ with st.expander("📋 Alert History", expanded=False):
 latest_data = df.iloc[-1]
 
 latest_time = latest_data["created_date"]
-
 latest_ph = float(latest_data["water_pH"])
-
 latest_tds = float(latest_data["TDS"])
-
 latest_temp = float(latest_data["water_temp"])
 
 
@@ -782,7 +855,6 @@ with col3:
 
 with col4:
     st.metric("🌡️ Water Temperature", f"{latest_temp:.2f} °C")
-
 
 st.caption(f"Latest sample reading: {latest_time}")
 
@@ -817,7 +889,6 @@ with data_col3:
         "Latest Reading",
         latest_time.strftime("%d %b %Y, %H:%M")
     )
-
 
 st.markdown("#### Dataset Preview")
 
@@ -855,7 +926,6 @@ def apply_chart_theme(
         ),
 
         paper_bgcolor=PLOT_BG,
-
         plot_bgcolor=PLOT_BG,
 
         font=dict(
@@ -885,7 +955,6 @@ def apply_chart_theme(
         ),
 
         height=height,
-
         hovermode="x unified",
 
         hoverlabel=dict(
@@ -922,10 +991,6 @@ st.markdown(
 history = df.tail(60).copy()
 
 
-# ==========================================
-# TREND ANALYSIS FUNCTION
-# ==========================================
-
 def analyse_trend(data, column, tolerance):
 
     values = data[column].dropna()
@@ -943,10 +1008,8 @@ def analyse_trend(data, column, tolerance):
 
     if abs(difference) <= tolerance:
         direction = "Relatively Stable"
-
     elif difference > 0:
         direction = "Increasing"
-
     else:
         direction = "Decreasing"
 
@@ -1035,11 +1098,9 @@ def create_history_chart(
         go.Scatter(
 
             x=data["created_date"],
-
             y=data[column],
 
             mode="lines",
-
             name=title,
 
             line=dict(
@@ -1328,10 +1389,8 @@ def prediction_insight(
 
     if abs(difference) <= tolerance:
         message = f"{name} is predicted to remain relatively stable."
-
     elif difference > 0:
         message = f"{name} is predicted to increase."
-
     else:
         message = f"{name} is predicted to decrease."
 
@@ -1393,11 +1452,9 @@ def create_forecast_chart(
         go.Scatter(
 
             x=data["created_date"],
-
             y=data[column],
 
             mode="lines",
-
             name="Historical Data",
 
             line=dict(
@@ -1429,7 +1486,6 @@ def create_forecast_chart(
             ],
 
             mode="lines",
-
             name="Prediction",
 
             line=dict(
@@ -1447,11 +1503,9 @@ def create_forecast_chart(
         go.Scatter(
 
             x=[prediction_time],
-
             y=[predicted_value],
 
             mode="markers+text",
-
             name="Predicted Value",
 
             marker=dict(
