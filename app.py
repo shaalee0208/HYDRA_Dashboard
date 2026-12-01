@@ -30,12 +30,18 @@ if THEME_BASE == "dark":
     PLOT_BG = "rgba(0,0,0,0)"
     PLOT_GRID = "rgba(167,189,181,0.18)"
     PLOT_CARD = "#0F201C"
+    CHART_TITLE_COLOR = "#5EEAD4"
+    LEGEND_TEXT_COLOR = "#ECFDF5"
+    LEGEND_BACKGROUND = "rgba(15,32,28,0.90)"
 else:
     PLOT_TEXT = "#0F2922"
     PLOT_MUTED = "#64776F"
     PLOT_BG = "rgba(0,0,0,0)"
     PLOT_GRID = "rgba(100,119,111,0.18)"
     PLOT_CARD = "#FFFFFF"
+    CHART_TITLE_COLOR = "#047857"
+    LEGEND_TEXT_COLOR = "#0F2922"
+    LEGEND_BACKGROUND = "rgba(255,255,255,0.90)"
 
 
 PRIMARY = st.get_option("theme.primaryColor") or "#059669"
@@ -844,24 +850,17 @@ def apply_chart_theme(
     height=350
 ):
 
-    legend_text_color = (
-        "#ECFDF5" if THEME_BASE == "dark" else "#0F2922"
-    )
-
-    legend_background = (
-        "rgba(15,32,28,0.75)"
-        if THEME_BASE == "dark"
-        else "rgba(255,255,255,0.75)"
-    )
-
     fig.update_layout(
 
         title=dict(
             text=title,
             font=dict(
-                color=PLOT_TEXT,
-                size=18
-            )
+                color=CHART_TITLE_COLOR,
+                size=18,
+                family="Arial"
+            ),
+            x=0.02,
+            xanchor="left"
         ),
 
         paper_bgcolor=PLOT_BG,
@@ -889,26 +888,25 @@ def apply_chart_theme(
             zerolinecolor=PLOT_GRID
         ),
 
-        # LEGEND VISIBILITY FIX
         legend=dict(
             font=dict(
-                color=legend_text_color,
-                size=13,
+                color=LEGEND_TEXT_COLOR,
+                size=12,
                 family="Arial"
             ),
 
-            bgcolor=legend_background,
+            bgcolor=LEGEND_BACKGROUND,
 
             bordercolor=PLOT_GRID,
             borderwidth=1,
 
-            orientation="h",
+            orientation="v",
 
-            yanchor="bottom",
-            y=1.02,
+            yanchor="middle",
+            y=0.5,
 
-            xanchor="right",
-            x=1
+            xanchor="left",
+            x=1.02
         ),
 
         height=height,
@@ -923,8 +921,8 @@ def apply_chart_theme(
 
         margin=dict(
             l=30,
-            r=30,
-            t=85,
+            r=150,
+            t=65,
             b=40
         )
 
@@ -1415,6 +1413,8 @@ def create_forecast_chart(
 
     fig = go.Figure()
 
+    # Historical Data
+
     fig.add_trace(
 
         go.Scatter(
@@ -1441,6 +1441,8 @@ def create_forecast_chart(
         + pd.Timedelta(minutes=5)
     )
 
+    # Prediction Line
+
     fig.add_trace(
 
         go.Scatter(
@@ -1460,7 +1462,7 @@ def create_forecast_chart(
             name="Prediction",
 
             line=dict(
-                color=ALERT,
+                color="#F59E0B",
                 width=2.5,
                 dash="dash"
             )
@@ -1468,6 +1470,8 @@ def create_forecast_chart(
         )
 
     )
+
+    # Predicted Value Marker
 
     fig.add_trace(
 
@@ -1482,7 +1486,7 @@ def create_forecast_chart(
             name="Predicted Value",
 
             marker=dict(
-                color=ALERT,
+                color="#F59E0B",
                 size=12,
                 symbol="diamond"
             ),
@@ -1494,7 +1498,7 @@ def create_forecast_chart(
             textposition="top center",
 
             textfont=dict(
-                color=ALERT
+                color="#F59E0B"
             )
 
         )
@@ -1518,6 +1522,8 @@ st.markdown("---")
 st.markdown("#### 📉 Forecast Visualization")
 
 
+# pH Forecast
+
 forecast_ph = create_forecast_chart(
     history,
     "water_pH",
@@ -1532,6 +1538,8 @@ st.plotly_chart(
     use_container_width=True
 )
 
+
+# TDS Forecast
 
 forecast_tds = create_forecast_chart(
     history,
@@ -1548,11 +1556,13 @@ st.plotly_chart(
 )
 
 
+# Water Temperature Forecast
+
 forecast_temp = create_forecast_chart(
     history,
     "water_temp",
     "Water Temperature Prediction Forecast",
-    "#FBBF24",
+    "#22D3EE",
     predicted_temp,
     " °C"
 )
