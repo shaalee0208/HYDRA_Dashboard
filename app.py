@@ -23,7 +23,7 @@ MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
 LOGO_URL = (
     "https://raw.githubusercontent.com/"
     "shaalee0208/HYDRA_Dashboard/main/"
-    "Gemini_Generated_Image_xk1t2zxk1t2zx1t-removebg-preview.png"
+    "Group_Logo.png"
 )
 
 
