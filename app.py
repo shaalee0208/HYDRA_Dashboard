@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
@@ -8,12 +7,25 @@ from pathlib import Path
 
 
 # ==========================================
+# FILE PATHS
+# ==========================================
+
+BASE_DIR = Path(__file__).parent
+
+DATA_PATH = BASE_DIR / "hydra_period71.csv"
+
+MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
+
+LOGO_PATH = BASE_DIR / "Gemini_Generated_Image_xk1t2zxk1t2zx1t.jpg"
+
+
+# ==========================================
 # PAGE CONFIGURATION
 # ==========================================
 
 st.set_page_config(
     page_title="HYDRA | Smart Hydroponic Dashboard",
-    page_icon="💧",
+    page_icon=str(LOGO_PATH),
     layout="wide"
 )
 
@@ -556,17 +568,34 @@ if len(df) < 6:
 # HEADER
 # ==========================================
 
-st.markdown(
-    '<div class="hydra-title">💧 HYDRA</div>',
-    unsafe_allow_html=True
+header_col1, header_col2 = st.columns(
+    [0.12, 0.88],
+    vertical_alignment="center"
 )
 
-st.markdown(
-    '<div class="hydra-subtitle">'
-    'Smart Hydroponic Water and Nutrient Monitoring System'
-    '</div>',
-    unsafe_allow_html=True
-)
+with header_col1:
+
+    if LOGO_PATH.exists():
+        st.image(
+            str(LOGO_PATH),
+            width=85
+        )
+    else:
+        st.warning("HYDRA logo file not found.")
+
+with header_col2:
+
+    st.markdown(
+        '<div class="hydra-title">HYDRA</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="hydra-subtitle">'
+        'Smart Hydroponic Water and Nutrient Monitoring System'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
 st.info(
     "DEVELOPMENT MODE | Dashboard currently uses sample dataset. "
