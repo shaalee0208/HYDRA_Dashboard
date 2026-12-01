@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
@@ -16,7 +17,11 @@ DATA_PATH = BASE_DIR / "hydra_period71.csv"
 
 MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
 
-LOGO_PATH = BASE_DIR / "Gemini_Generated_Image_xk1t2zxk1t2zx1t.jpg"
+LOGO_URL = (
+    "https://raw.githubusercontent.com/"
+    "shaalee0208/HYDRA_Dashboard/main/"
+    "Gemini_Generated_Image_xk1t2zxk1t2zxk1t.jpg"
+)
 
 
 # ==========================================
@@ -25,7 +30,7 @@ LOGO_PATH = BASE_DIR / "Gemini_Generated_Image_xk1t2zxk1t2zx1t.jpg"
 
 st.set_page_config(
     page_title="HYDRA | Smart Hydroponic Dashboard",
-    page_icon=str(LOGO_PATH),
+    page_icon="💧",
     layout="wide"
 )
 
@@ -471,17 +476,6 @@ hr {
 
 
 # ==========================================
-# FILE PATHS
-# ==========================================
-
-BASE_DIR = Path(__file__).parent
-
-DATA_PATH = BASE_DIR / "hydra_period71.csv"
-
-MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
-
-
-# ==========================================
 # LOAD DATASET
 # ==========================================
 
@@ -575,13 +569,10 @@ header_col1, header_col2 = st.columns(
 
 with header_col1:
 
-    if LOGO_PATH.exists():
-        st.image(
-            str(LOGO_PATH),
-            width=85
-        )
-    else:
-        st.warning("HYDRA logo file not found.")
+    st.image(
+        LOGO_URL,
+        width=85
+    )
 
 with header_col2:
 
