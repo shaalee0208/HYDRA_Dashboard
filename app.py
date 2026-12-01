@@ -3,11 +3,9 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 import joblib
-import requests
 
 from pathlib import Path
 from PIL import Image
-from io import BytesIO
 
 
 # ==========================================
@@ -17,14 +15,8 @@ from io import BytesIO
 BASE_DIR = Path(__file__).parent
 
 DATA_PATH = BASE_DIR / "hydra_period71.csv"
-
 MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
-
-LOGO_URL = (
-    "https://raw.githubusercontent.com/"
-    "shaalee0208/HYDRA_Dashboard/main/"
-    "Group_Logo_A.png"
-)
+LOGO_PATH = BASE_DIR / "Group_Logo_A.png"
 
 
 # ==========================================
@@ -33,7 +25,7 @@ LOGO_URL = (
 
 st.set_page_config(
     page_title="HYDRA | Smart Hydroponic Dashboard",
-    page_icon="💧",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "💧",
     layout="wide"
 )
 
@@ -69,24 +61,15 @@ ALERT = "#F59E0B"
 
 
 # ==========================================
-# LOAD AND CROP LOGO
+# LOAD LOGO
 # ==========================================
 
 @st.cache_data
 def load_logo():
 
-    response = requests.get(
-        LOGO_URL,
-        timeout=15
-    )
+    logo = Image.open(LOGO_PATH).convert("RGBA")
 
-    response.raise_for_status()
-
-    logo = Image.open(
-        BytesIO(response.content)
-    ).convert("RGBA")
-
-    # Automatically crop transparent space
+    # Crop transparent margins
     alpha = logo.getchannel("A")
     bbox = alpha.getbbox()
 
@@ -553,10 +536,15 @@ if not MODEL_PATH.exists():
     st.error("Model file hydra_linear_regression.pkl not found.")
     st.stop()
 
+if not LOGO_PATH.exists():
+    st.error(f"Logo file not found: {LOGO_PATH}")
+    st.stop()
+
 
 try:
     df = load_data()
     models = load_models()
+    logo_image = load_logo()
 
 except Exception as error:
     st.error(f"Unable to load project files: {error}")
@@ -593,16 +581,6 @@ if len(df) < 6:
 # HEADER
 # ==========================================
 
-try:
-
-    logo_image = load_logo()
-
-except Exception as error:
-
-    logo_image = None
-    st.warning(f"Unable to load HYDRA logo: {error}")
-
-
 header_col1, header_col2 = st.columns(
     [0.16, 0.84],
     vertical_alignment="center"
@@ -610,12 +588,10 @@ header_col1, header_col2 = st.columns(
 
 with header_col1:
 
-    if logo_image is not None:
-
-        st.image(
-            logo_image,
-            width=110
-        )
+    st.image(
+        logo_image,
+        width=110
+    )
 
 with header_col2:
 
