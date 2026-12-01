@@ -3,8 +3,11 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 import joblib
+import requests
 
 from pathlib import Path
+from PIL import Image
+from io import BytesIO
 
 
 # ==========================================
@@ -20,7 +23,7 @@ MODEL_PATH = BASE_DIR / "hydra_linear_regression.pkl"
 LOGO_URL = (
     "https://raw.githubusercontent.com/"
     "shaalee0208/HYDRA_Dashboard/main/"
-    "Gemini_Generated_Image_xk1t2zxk1t2zxk1t-removebg-preview.png"
+    "Gemini_Generated_Image_xk1t2zxk1t2zx1t-removebg-preview.png"
 )
 
 
@@ -63,6 +66,34 @@ else:
 
 PRIMARY = st.get_option("theme.primaryColor") or "#059669"
 ALERT = "#F59E0B"
+
+
+# ==========================================
+# LOAD AND CROP LOGO
+# ==========================================
+
+@st.cache_data
+def load_logo():
+
+    response = requests.get(
+        LOGO_URL,
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    logo = Image.open(
+        BytesIO(response.content)
+    ).convert("RGBA")
+
+    # Automatically crop transparent space
+    alpha = logo.getchannel("A")
+    bbox = alpha.getbbox()
+
+    if bbox:
+        logo = logo.crop(bbox)
+
+    return logo
 
 
 # ==========================================
@@ -562,17 +593,29 @@ if len(df) < 6:
 # HEADER
 # ==========================================
 
+try:
+
+    logo_image = load_logo()
+
+except Exception as error:
+
+    logo_image = None
+    st.warning(f"Unable to load HYDRA logo: {error}")
+
+
 header_col1, header_col2 = st.columns(
-    [0.12, 0.88],
+    [0.16, 0.84],
     vertical_alignment="center"
 )
 
 with header_col1:
 
-    st.image(
-        LOGO_URL,
-        width=85
-    )
+    if logo_image is not None:
+
+        st.image(
+            logo_image,
+            width=110
+        )
 
 with header_col2:
 
@@ -587,6 +630,7 @@ with header_col2:
         '</div>',
         unsafe_allow_html=True
     )
+
 
 st.info(
     "DEVELOPMENT MODE | Dashboard currently uses sample dataset. "
