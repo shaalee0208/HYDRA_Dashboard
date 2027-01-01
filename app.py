@@ -14,7 +14,6 @@ from PIL import Image
 # ==========================================
 BASE_DIR = Path(__file__).parent
 
-DATA_PATH = BASE_DIR / "hydra_period71.csv"
 HYDRA_ARTIFACT_PATH = BASE_DIR / "HYDRA_ML_Models.pkl"
 LOGO_PATH = BASE_DIR / "Group_Logo_A.png"
 
@@ -114,7 +113,7 @@ def apply_chart_theme(fig, title, x_title, y_title, height=350):
 
 
 # ==========================================
-# LOAD FILES
+# LOAD LOGO AND ML ARTIFACTS
 # ==========================================
 @st.cache_data
 def load_logo():
@@ -129,35 +128,66 @@ def load_logo():
     return logo
 
 
-@st.cache_data
-def load_data():
-
-    data = pd.read_csv(DATA_PATH)
-
-    data["created_date"] = pd.to_datetime(
-        data["created_date"],
-        errors="coerce"
-    )
-
-    data = data.dropna(
-        subset=["created_date"]
-    )
-
-    data = data.sort_values(
-        "created_date"
-    ).reset_index(drop=True)
-
-    return data
-
-
 @st.cache_resource
 def load_hydra_artifacts():
 
     return joblib.load(HYDRA_ARTIFACT_PATH)
 
 
+if not LOGO_PATH.exists():
+
+    st.error("Group_Logo_A.png not found.")
+    st.stop()
+
+
+if not HYDRA_ARTIFACT_PATH.exists():
+
+    st.error("HYDRA_ML_Models.pkl not found.")
+    st.stop()
+
+
+try:
+
+    logo_image = load_logo()
+    hydra_artifacts = load_hydra_artifacts()
+
+except Exception as error:
+
+    st.error(f"Unable to load project files: {error}")
+    st.stop()
+
+
 # ==========================================
-# THINGSPEAK CONFIGURATION
+# CHECK ML ARTIFACTS
+# ==========================================
+required_artifacts = [
+    "model_A",
+    "model_B",
+    "scaler_A",
+    "scaler_B",
+    "features_A",
+    "features_B",
+    "sensor_cols",
+    "target_cols",
+    "prediction_strategy"
+]
+
+missing_artifacts = [
+    key for key in required_artifacts
+    if key not in hydra_artifacts
+]
+
+if missing_artifacts:
+
+    st.error(
+        f"Missing ML artifacts: {missing_artifacts}"
+    )
+
+    st.stop()
+
+
+# ==========================================
+# THINGSPEAK CREDENTIALS
 # ==========================================
 def get_thingspeak_credentials():
 
@@ -181,13 +211,13 @@ def get_thingspeak_credentials():
 
 
 # ==========================================
-# THINGSPEAK LIVE DATA
+# THINGSPEAK DATA
 # ==========================================
 @st.cache_data(ttl=30, show_spinner=False)
 def load_thingspeak_data(
     channel_id,
     read_api_key,
-    results=100
+    results=8000
 ):
 
     url = (
@@ -205,7 +235,7 @@ def load_thingspeak_data(
     response = requests.get(
         url,
         params=params,
-        timeout=15
+        timeout=30
     )
 
     response.raise_for_status()
@@ -266,9 +296,14 @@ def load_thingspeak_data(
             errors="coerce"
         )
 
-    return live.sort_values(
+    live = live.sort_values(
         "Timestamp"
+    ).drop_duplicates(
+        subset=["Timestamp"],
+        keep="last"
     ).reset_index(drop=True)
+
+    return live
 
 
 # ==========================================
@@ -488,92 +523,6 @@ p, label {
 
 
 # ==========================================
-# CHECK FILES AND LOAD
-# ==========================================
-required_files = [
-    (DATA_PATH, "Dataset file hydra_period71.csv not found."),
-    (HYDRA_ARTIFACT_PATH, "HYDRA_ML_Models.pkl not found."),
-    (LOGO_PATH, "Group_Logo_A.png not found.")
-]
-
-for path, message in required_files:
-
-    if not path.exists():
-        st.error(message)
-        st.stop()
-
-
-try:
-
-    df = load_data()
-
-    hydra_artifacts = load_hydra_artifacts()
-
-    logo_image = load_logo()
-
-except Exception as error:
-
-    st.error(
-        f"Unable to load project files: {error}"
-    )
-
-    st.stop()
-
-
-required_columns = [
-    "created_date",
-    "water_pH",
-    "TDS",
-    "water_temp"
-]
-
-missing_columns = [
-    column for column in required_columns
-    if column not in df.columns
-]
-
-if missing_columns:
-
-    st.error(
-        f"Missing columns in historical dataset: {missing_columns}"
-    )
-
-    st.stop()
-
-
-if df.empty:
-
-    st.error("Historical dataset is empty.")
-    st.stop()
-
-
-required_artifacts = [
-    "model_A",
-    "model_B",
-    "scaler_A",
-    "scaler_B",
-    "features_A",
-    "features_B",
-    "sensor_cols",
-    "target_cols",
-    "prediction_strategy"
-]
-
-missing_artifacts = [
-    key for key in required_artifacts
-    if key not in hydra_artifacts
-]
-
-if missing_artifacts:
-
-    st.error(
-        f"Missing ML artifacts: {missing_artifacts}"
-    )
-
-    st.stop()
-
-
-# ==========================================
 # HEADER
 # ==========================================
 header_col1, header_col2 = st.columns(
@@ -604,7 +553,7 @@ with header_col2:
 
 
 # ==========================================
-# THINGSPEAK LIVE CONNECTION
+# THINGSPEAK CONNECTION
 # ==========================================
 channel_id, read_api_key = get_thingspeak_credentials()
 
@@ -628,11 +577,13 @@ try:
 
     if channel_id:
 
-        live_df = load_thingspeak_data(
-            channel_id,
-            read_api_key,
-            results=100
-        )
+        with st.spinner("Retrieving ThingSpeak records..."):
+
+            live_df = load_thingspeak_data(
+                channel_id,
+                read_api_key,
+                results=8000
+            )
 
         live_error = None
 
@@ -662,7 +613,7 @@ with connection_col:
 
         st.success(
             f"Connected to ThingSpeak | "
-            f"{len(live_df)} records retrieved | "
+            f"{len(live_df):,} records retrieved | "
             f"Latest update: "
             f"{latest_live['Timestamp'].strftime('%d %b %Y, %H:%M:%S')}"
         )
@@ -676,15 +627,25 @@ with connection_col:
 
     elif live_error:
 
-        st.warning(
+        st.error(
             f"Unable to retrieve ThingSpeak data: {live_error}"
         )
 
     else:
 
         st.warning(
-            "ThingSpeak is configured, but no live feed records are available yet."
+            "ThingSpeak is configured, but no feed records are available."
         )
+
+
+if not live_available:
+
+    st.error(
+        "Dashboard requires ThingSpeak data. "
+        "Please check the channel credentials and connection."
+    )
+
+    st.stop()
 
 
 # ==========================================
@@ -699,30 +660,18 @@ st.markdown(
 
 system_cols = st.columns(4)
 
-if live_available:
+pump_value = latest_live["Pump Status"]
 
-    pump_value = latest_live["Pump Status"]
+pump_text = (
+    "ON" if pump_value == 1 else "OFF"
+) if pd.notna(pump_value) else "No Data"
 
-    pump_text = (
-        "ON" if pump_value == 1 else "OFF"
-    ) if pd.notna(pump_value) else "No Data"
-
-    system_status = [
-        ("☁️ Cloud Connection", "Connected"),
-        ("📡 Sensor Connection", "Data Received"),
-        ("🚰 Pump Status", pump_text),
-        ("📊 Data Source", "ThingSpeak Live")
-    ]
-
-else:
-
-    system_status = [
-        ("☁️ Cloud Connection", "Not Connected"),
-        ("📡 Sensor Connection", "Awaiting Data"),
-        ("🚰 Pump Status", "Awaiting Data"),
-        ("📊 Data Source", "Historical Dataset")
-    ]
-
+system_status = [
+    ("☁️ Cloud Connection", "Connected"),
+    ("📡 Sensor Connection", "Data Received"),
+    ("🚰 Pump Status", pump_text),
+    ("📊 Data Source", "ThingSpeak")
+]
 
 for column, (label, value) in zip(
     system_cols,
@@ -738,11 +687,6 @@ for column, (label, value) in zip(
             f'</div>',
             unsafe_allow_html=True
         )
-
-
-st.caption(
-    "Connection status is based on the availability of ThingSpeak live feed records."
-)
 
 
 # ==========================================
@@ -779,14 +723,13 @@ alert_parameters = [
      "Awaiting Configuration"),
 
     ("🚰", "Pump Status",
-     "Pump status data has not been connected.",
-     "Awaiting Data"),
+     "Pump monitoring is based on ThingSpeak field 5.",
+     "Monitoring"),
 
     ("📡", "Sensor Connection",
-     "Live sensor communication has not been fully configured.",
-     "Awaiting Integration")
+     "Live sensor records are being retrieved from ThingSpeak.",
+     "Connected")
 ]
-
 
 alert_col1, alert_col2 = st.columns(2)
 
@@ -794,11 +737,7 @@ for index, (icon, name, description, status) in enumerate(
     alert_parameters
 ):
 
-    target = (
-        alert_col1
-        if index % 2 == 0
-        else alert_col2
-    )
+    target = alert_col1 if index % 2 == 0 else alert_col2
 
     with target:
 
@@ -819,10 +758,7 @@ st.info(
 )
 
 
-with st.expander(
-    "📋 Alert History",
-    expanded=False
-):
+with st.expander("📋 Alert History", expanded=False):
 
     st.caption(
         "Alert history will appear here after alert rules are configured."
@@ -846,15 +782,6 @@ with st.expander(
 # ==========================================
 # WATER QUALITY MONITORING
 # ==========================================
-latest_data = df.iloc[-1]
-
-latest_time = latest_data["created_date"]
-
-latest_ph = float(latest_data["water_pH"])
-latest_tds = float(latest_data["TDS"])
-latest_temp = float(latest_data["water_temp"])
-
-
 st.markdown("---")
 
 st.markdown(
@@ -864,192 +791,149 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-
 col1, col2, col3, col4 = st.columns(4)
 
+live_values = [
+    latest_live["Water Level (cm)"],
+    latest_live["TDS (ppm)"],
+    latest_live["Water pH"],
+    latest_live["Water Temperature (°C)"]
+]
 
-if live_available:
+labels = [
+    "💧 Water Level",
+    "⚡ TDS",
+    "🧪 pH Level",
+    "🌡️ Water Temperature"
+]
 
-    live_values = [
-        latest_live["Water Level (cm)"],
-        latest_live["TDS (ppm)"],
-        latest_live["Water pH"],
-        latest_live["Water Temperature (°C)"]
-    ]
+units = [
+    " cm",
+    " ppm",
+    "",
+    " °C"
+]
 
-    labels = [
-        "💧 Water Level",
-        "⚡ TDS",
-        "🧪 pH Level",
-        "🌡️ Water Temperature"
-    ]
+for col, label, value, unit in zip(
+    [col1, col2, col3, col4],
+    labels,
+    live_values,
+    units
+):
 
-    units = [
-        " cm",
-        " ppm",
-        "",
-        " °C"
-    ]
+    with col:
 
-    for col, label, value, unit in zip(
-        [col1, col2, col3, col4],
-        labels,
-        live_values,
-        units
-    ):
-
-        with col:
-
-            display = (
-                f"{value:.2f}{unit}"
-                if pd.notna(value)
-                else "No Data"
-            )
-
-            st.metric(label, display)
-
-
-    st.caption(
-        f"Live ThingSpeak reading: "
-        f"{latest_live['Timestamp'].strftime('%d %b %Y, %H:%M:%S')} "
-        "(Malaysia Time)"
-    )
-
-else:
-
-    with col1:
-        st.metric("💧 Water Level", "-- cm")
-
-    with col2:
-        st.metric("⚡ TDS", f"{latest_tds:.2f} ppm")
-
-    with col3:
-        st.metric("🧪 pH Level", f"{latest_ph:.2f}")
-
-    with col4:
-        st.metric("🌡️ Water Temperature", f"{latest_temp:.2f} °C")
-
-    st.caption(
-        f"Historical dataset reading: {latest_time}"
-    )
-
-
-if live_available:
-
-    extra_col1, extra_col2, extra_col3 = st.columns(3)
-
-    pump_value = latest_live["Pump Status"]
-    led_value = latest_live["LED Status"]
-    rssi_value = latest_live["RSSI (dBm)"]
-
-    with extra_col1:
-
-        pump_display = (
-            "ON" if pump_value == 1 else "OFF"
-        ) if pd.notna(pump_value) else "No Data"
-
-        st.metric(
-            "🚰 Pump Status",
-            pump_display
-        )
-
-    with extra_col2:
-
-        led_display = (
-            "ON" if led_value == 1 else "OFF"
-        ) if pd.notna(led_value) else "No Data"
-
-        st.metric(
-            "💡 LED Status",
-            led_display
-        )
-
-    with extra_col3:
-
-        st.metric(
-            "📶 Wi-Fi Signal (RSSI)",
-            f"{rssi_value:.0f} dBm"
-            if pd.notna(rssi_value)
+        display = (
+            f"{value:.2f}{unit}"
+            if pd.notna(value)
             else "No Data"
         )
+
+        st.metric(label, display)
+
+
+st.caption(
+    f"Latest live reading: "
+    f"{latest_live['Timestamp'].strftime('%d %b %Y, %H:%M:%S')} "
+    "(Malaysia Time)"
+)
+
+
+# ==========================================
+# ADDITIONAL SYSTEM STATUS
+# ==========================================
+extra_col1, extra_col2, extra_col3 = st.columns(3)
+
+pump_value = latest_live["Pump Status"]
+led_value = latest_live["LED Status"]
+rssi_value = latest_live["RSSI (dBm)"]
+
+with extra_col1:
+
+    pump_display = (
+        "ON" if pump_value == 1 else "OFF"
+    ) if pd.notna(pump_value) else "No Data"
+
+    st.metric("🚰 Pump Status", pump_display)
+
+with extra_col2:
+
+    led_display = (
+        "ON" if led_value == 1 else "OFF"
+    ) if pd.notna(led_value) else "No Data"
+
+    st.metric("💡 LED Status", led_display)
+
+with extra_col3:
+
+    st.metric(
+        "📶 Wi-Fi Signal (RSSI)",
+        f"{rssi_value:.0f} dBm"
+        if pd.notna(rssi_value)
+        else "No Data"
+    )
 
 
 # ==========================================
 # LIVE SENSOR HISTORY
 # ==========================================
-if live_available:
+st.markdown("---")
 
-    st.markdown("---")
+st.markdown(
+    '<div class="section-title">'
+    '📡 Live Sensor History'
+    '</div>',
+    unsafe_allow_html=True
+)
 
-    st.markdown(
-        '<div class="section-title">'
-        '📡 Live Sensor History (ThingSpeak)'
-        '</div>',
-        unsafe_allow_html=True
-    )
+live_parameter = st.selectbox(
+    "Select parameter to view",
+    [
+        "Water pH",
+        "TDS (ppm)",
+        "Water Temperature (°C)",
+        "Water Level (cm)"
+    ],
+    key="live_parameter_selector"
+)
 
-    live_parameter = st.selectbox(
-        "Select parameter to view",
-        [
-            "Water pH",
-            "TDS (ppm)",
-            "Water Temperature (°C)",
-            "Water Level (cm)"
-        ],
-        key="live_parameter_selector"
-    )
+live_chart_data = live_df.dropna(
+    subset=[live_parameter]
+)
 
-    live_chart_data = live_df.dropna(
-        subset=[live_parameter]
-    ).tail(100)
+if not live_chart_data.empty:
 
+    live_fig = go.Figure()
 
-    if not live_chart_data.empty:
-
-        live_fig = go.Figure()
-
-        live_fig.add_trace(
-            go.Scatter(
-                x=live_chart_data["Timestamp"],
-                y=live_chart_data[live_parameter],
-                mode="lines+markers",
-                name=live_parameter,
-                line=dict(
-                    color=PRIMARY,
-                    width=2.5
-                ),
-                marker=dict(size=5)
+    live_fig.add_trace(
+        go.Scatter(
+            x=live_chart_data["Timestamp"],
+            y=live_chart_data[live_parameter],
+            mode="lines",
+            name=live_parameter,
+            line=dict(
+                color=PRIMARY,
+                width=2.5
             )
         )
+    )
 
-        live_fig = apply_chart_theme(
-            live_fig,
-            f"Live {live_parameter} Trend",
-            "Time",
-            live_parameter
-        )
+    live_fig = apply_chart_theme(
+        live_fig,
+        f"Live {live_parameter} Trend",
+        "Time",
+        live_parameter
+    )
 
-        st.plotly_chart(
-            live_fig,
-            width="stretch"
-        )
+    st.plotly_chart(
+        live_fig,
+        width="stretch"
+    )
 
-    else:
+else:
 
-        st.info(
-            f"No valid readings available for {live_parameter}."
-        )
-
-
-    st.markdown("#### Latest ThingSpeak Records")
-
-    st.dataframe(
-        live_df.tail(10).sort_values(
-            "Timestamp",
-            ascending=False
-        ).reset_index(drop=True),
-        width="stretch",
-        hide_index=True
+    st.info(
+        f"No valid readings available for {live_parameter}."
     )
 
 
@@ -1065,107 +949,71 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+st.markdown("#### ☁️ ThingSpeak Dataset")
 
-# LIVE DATASET
-st.markdown("#### ☁️ Live ThingSpeak Dataset")
+total_records = len(live_df)
 
-if live_available:
+first_reading = live_df["Timestamp"].min()
+latest_reading = live_df["Timestamp"].max()
 
-    live_records = len(live_df)
+monitoring_parameters = [
+    "Water pH",
+    "TDS (ppm)",
+    "Water Temperature (°C)",
+    "Water Level (cm)",
+    "Pump Status",
+    "LED Status",
+    "RSSI (dBm)"
+]
 
-    latest_live_time = live_df["Timestamp"].max()
-    first_live_time = live_df["Timestamp"].min()
+dataset_col1, dataset_col2, dataset_col3 = st.columns(3)
 
-    live_parameters = [
-        "Water pH",
-        "TDS (ppm)",
-        "Water Temperature (°C)",
-        "Water Level (cm)",
-        "Pump Status",
-        "LED Status",
-        "RSSI (dBm)"
-    ]
+with dataset_col1:
 
-    live_col1, live_col2, live_col3 = st.columns(3)
-
-    with live_col1:
-        st.metric(
-            "Live Records Retrieved",
-            f"{live_records:,}"
-        )
-
-    with live_col2:
-        st.metric(
-            "Monitoring Parameters",
-            len(live_parameters)
-        )
-
-    with live_col3:
-        st.metric(
-            "Latest Reading",
-            latest_live_time.strftime("%d %b %Y, %H:%M")
-        )
-
-    st.caption(
-        f"Data period: "
-        f"{first_live_time.strftime('%d %b %Y, %H:%M')} "
-        f"to "
-        f"{latest_live_time.strftime('%d %b %Y, %H:%M')}"
+    st.metric(
+        "Total Records Retrieved",
+        f"{total_records:,}"
     )
 
+with dataset_col2:
+
+    st.metric(
+        "Monitoring Parameters",
+        len(monitoring_parameters)
+    )
+
+with dataset_col3:
+
+    st.metric(
+        "Latest Reading",
+        latest_reading.strftime("%d %b %Y")
+    )
+
+
+st.caption(
+    f"Data period: "
+    f"{first_reading.strftime('%d %b %Y, %H:%M:%S')} "
+    f"to "
+    f"{latest_reading.strftime('%d %b %Y, %H:%M:%S')} "
+    "(Malaysia Time)"
+)
+
+st.caption(
+    "Source: ThingSpeak Channel. "
+    "The dashboard retrieves up to 8,000 records per request."
+)
+
+
+with st.expander("View Dataset Preview", expanded=False):
+
     st.dataframe(
-        live_df.tail(5).sort_values(
+        live_df.tail(10).sort_values(
             "Timestamp",
             ascending=False
         ).reset_index(drop=True),
         width="stretch",
         hide_index=True
     )
-
-else:
-
-    st.warning(
-        "Live ThingSpeak dataset is unavailable."
-    )
-
-
-# HISTORICAL DATASET
-st.markdown("---")
-
-st.markdown("#### 📁 Historical Dataset")
-
-historical_col1, historical_col2, historical_col3 = st.columns(3)
-
-with historical_col1:
-    st.metric(
-        "Total Records",
-        f"{len(df):,}"
-    )
-
-with historical_col2:
-    st.metric(
-        "Historical Parameters",
-        3
-    )
-
-with historical_col3:
-    st.metric(
-        "Latest Reading",
-        latest_time.strftime("%d %b %Y")
-    )
-
-st.caption(
-    "Source: hydra_period71.csv. "
-    "This dataset is used separately for historical trend analysis."
-)
-
-st.markdown("##### Historical Dataset Preview")
-
-st.dataframe(
-    df.tail(5).reset_index(drop=True),
-    width="stretch",
-    hide_index=True
-)
 
 
 # ==========================================
@@ -1180,7 +1028,36 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-history = df.tail(60).copy()
+st.write(
+    "Historical trends are generated directly from the ThingSpeak dataset."
+)
+
+
+trend_parameters = {
+    "Water pH": {
+        "color": "#A78BFA",
+        "tolerance": 0.02,
+        "unit": ""
+    },
+
+    "TDS (ppm)": {
+        "color": PRIMARY,
+        "tolerance": 1.0,
+        "unit": " ppm"
+    },
+
+    "Water Temperature (°C)": {
+        "color": "#FBBF24",
+        "tolerance": 0.05,
+        "unit": " °C"
+    },
+
+    "Water Level (cm)": {
+        "color": "#22D3EE",
+        "tolerance": 0.1,
+        "unit": " cm"
+    }
+}
 
 
 def analyse_trend(data, column, tolerance):
@@ -1209,87 +1086,56 @@ def analyse_trend(data, column, tolerance):
         "latest": latest,
         "minimum": float(values.min()),
         "maximum": float(values.max()),
-        "difference": difference,
         "direction": direction
     }
 
 
-trend_settings = {
-    "water_pH": {
-        "name": "pH",
-        "tolerance": 0.02,
-        "unit": ""
-    },
+def show_trend_chart(data, parameter, settings):
 
-    "TDS": {
-        "name": "TDS",
-        "tolerance": 1.0,
-        "unit": " ppm"
-    },
-
-    "water_temp": {
-        "name": "Water Temperature",
-        "tolerance": 0.05,
-        "unit": " °C"
-    }
-}
-
-
-trend_results = {
-    column: analyse_trend(
-        history,
-        column,
-        settings["tolerance"]
+    chart_data = data.dropna(
+        subset=[parameter]
     )
-    for column, settings in trend_settings.items()
-}
 
+    if chart_data.empty:
 
-stable_count = sum(
-    1 for result in trend_results.values()
-    if result is not None
-    and result["direction"] == "Relatively Stable"
-)
+        st.info(
+            f"No data available for {parameter}."
+        )
 
-
-st.info(
-    f"{stable_count} out of 3 parameters show relatively stable trends "
-    "within the selected observation period."
-)
-
-
-def create_history_chart(
-    data,
-    column,
-    title,
-    color,
-    unit
-):
+        return
 
     fig = go.Figure()
 
     fig.add_trace(
         go.Scatter(
-            x=data["created_date"],
-            y=data[column],
+            x=chart_data["Timestamp"],
+            y=chart_data[parameter],
             mode="lines",
-            name=title,
+            name=parameter,
             line=dict(
-                color=color,
+                color=settings["color"],
                 width=2.5
             )
         )
     )
 
-    return apply_chart_theme(
+    fig = apply_chart_theme(
         fig,
-        title,
+        f"Historical {parameter} Trend",
         "Time",
-        unit
+        parameter
     )
 
+    st.plotly_chart(
+        fig,
+        width="stretch"
+    )
 
-def show_trend_details(result, unit):
+    result = analyse_trend(
+        chart_data,
+        parameter,
+        settings["tolerance"]
+    )
 
     if result:
 
@@ -1298,79 +1144,27 @@ def show_trend_details(result, unit):
         )
 
         st.caption(
-            f"Starting: {result['starting']:.2f}{unit} | "
-            f"Latest: {result['latest']:.2f}{unit} | "
-            f"Minimum: {result['minimum']:.2f}{unit} | "
-            f"Maximum: {result['maximum']:.2f}{unit}"
+            f"Starting: {result['starting']:.2f}{settings['unit']} | "
+            f"Latest: {result['latest']:.2f}{settings['unit']} | "
+            f"Minimum: {result['minimum']:.2f}{settings['unit']} | "
+            f"Maximum: {result['maximum']:.2f}{settings['unit']}"
         )
 
 
-st.markdown("#### ⚡ TDS Trend")
+for parameter, settings in trend_parameters.items():
 
-fig_tds = create_history_chart(
-    history,
-    "TDS",
-    "Historical TDS Trend",
-    PRIMARY,
-    "TDS (ppm)"
-)
+    st.markdown(f"#### {parameter}")
 
-st.plotly_chart(
-    fig_tds,
-    width="stretch"
-)
-
-show_trend_details(
-    trend_results["TDS"],
-    " ppm"
-)
-
-
-st.markdown("#### 🧪 pH Trend")
-
-fig_ph = create_history_chart(
-    history,
-    "water_pH",
-    "Historical pH Trend",
-    "#A78BFA",
-    "pH Level"
-)
-
-st.plotly_chart(
-    fig_ph,
-    width="stretch"
-)
-
-show_trend_details(
-    trend_results["water_pH"],
-    ""
-)
-
-
-st.markdown("#### 🌡️ Water Temperature Trend")
-
-fig_temp = create_history_chart(
-    history,
-    "water_temp",
-    "Historical Water Temperature Trend",
-    "#FBBF24",
-    "Temperature (°C)"
-)
-
-st.plotly_chart(
-    fig_temp,
-    width="stretch"
-)
-
-show_trend_details(
-    trend_results["water_temp"],
-    " °C"
-)
+    show_trend_chart(
+        live_df,
+        parameter,
+        settings
+    )
 
 
 st.caption(
-    "Trend descriptions are based on the latest 60 records "
-    "in the historical dataset."
+    "Trend descriptions are based on available ThingSpeak records. "
+    "They describe changes over time and do not determine water safety."
 )
 
 
@@ -1400,18 +1194,11 @@ prediction_columns = [
 ]
 
 
-if not live_available:
-
-    st.warning(
-        "Live ThingSpeak data is unavailable. "
-        "The prediction module requires live sensor readings."
-    )
-
-elif latest_live[prediction_columns].isna().any():
+if latest_live[prediction_columns].isna().any():
 
     st.warning(
         "Some sensor readings are missing. "
-        "A complete set of four readings is required."
+        "A complete set of four readings is required for prediction."
     )
 
 else:
@@ -1444,35 +1231,13 @@ else:
     pred_col1, pred_col2, pred_col3, pred_col4 = st.columns(4)
 
     prediction_display = [
-        (
-            pred_col1,
-            "🧪 Predicted pH",
-            "Water_pH",
-            ""
-        ),
-
-        (
-            pred_col2,
-            "⚡ Predicted TDS",
-            "TDS_ppm",
-            " ppm"
-        ),
-
-        (
-            pred_col3,
-            "🌡️ Predicted Temperature",
-            "Water_Temperature_C",
-            " °C"
-        ),
-
-        (
-            pred_col4,
-            "💧 Predicted Water Level",
-            "Water_Level_cm",
-            " cm"
-        )
+        (pred_col1, "🧪 Predicted pH", "Water_pH", ""),
+        (pred_col2, "⚡ Predicted TDS", "TDS_ppm", " ppm"),
+        (pred_col3, "🌡️ Predicted Temperature",
+         "Water_Temperature_C", " °C"),
+        (pred_col4, "💧 Predicted Water Level",
+         "Water_Level_cm", " cm")
     ]
-
 
     for column, label, key, unit in prediction_display:
 
@@ -1575,7 +1340,7 @@ else:
     )
 
 
-    # FORECAST VISUALIZATION
+    # FORECAST CHARTS
     st.markdown("---")
 
     st.markdown(
@@ -1583,7 +1348,7 @@ else:
     )
 
 
-    def create_live_forecast_chart(
+    def create_forecast_chart(
         data,
         column,
         title,
@@ -1701,7 +1466,7 @@ else:
 
     for column, title, key, color, unit in forecast_parameters:
 
-        forecast_fig = create_live_forecast_chart(
+        forecast_fig = create_forecast_chart(
             live_df,
             column,
             title,
