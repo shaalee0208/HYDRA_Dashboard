@@ -24,13 +24,13 @@ LOGO_PATH = BASE_DIR / "Group_Logo_A.png"
 # ==========================================
 st.set_page_config(
     page_title="HYDRA | Smart Hydroponic Dashboard",
-    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "💧",
+    page_icon="💧",
     layout="wide"
 )
 
 
 # ==========================================
-# THEME COLORS
+# THEME
 # ==========================================
 THEME_BASE = st.get_option("theme.base") or "light"
 
@@ -66,8 +66,7 @@ def apply_chart_theme(fig, title, x_title, y_title, height=350):
             text=title,
             font=dict(
                 color=CHART_TITLE_COLOR,
-                size=18,
-                family="Arial"
+                size=18
             ),
             x=0.02,
             xanchor="left"
@@ -115,7 +114,7 @@ def apply_chart_theme(fig, title, x_title, y_title, height=350):
 
 
 # ==========================================
-# LOAD PROJECT FILES
+# LOAD FILES
 # ==========================================
 @st.cache_data
 def load_logo():
@@ -140,7 +139,9 @@ def load_data():
         errors="coerce"
     )
 
-    data = data.dropna(subset=["created_date"])
+    data = data.dropna(
+        subset=["created_date"]
+    )
 
     data = data.sort_values(
         "created_date"
@@ -156,7 +157,7 @@ def load_hydra_artifacts():
 
 
 # ==========================================
-# THINGSPEAK CREDENTIALS
+# THINGSPEAK CONFIGURATION
 # ==========================================
 def get_thingspeak_credentials():
 
@@ -194,7 +195,9 @@ def load_thingspeak_data(
         f"{channel_id}/feeds.json"
     )
 
-    params = {"results": results}
+    params = {
+        "results": results
+    }
 
     if read_api_key:
         params["api_key"] = read_api_key
@@ -269,7 +272,7 @@ def load_thingspeak_data(
 
 
 # ==========================================
-# HYDRODRIFT BACKGROUND / CUSTOM CSS
+# CSS / HYDRODRIFT BACKGROUND
 # ==========================================
 st.markdown("""
 <style>
@@ -485,12 +488,12 @@ p, label {
 
 
 # ==========================================
-# CHECK FILES AND LOAD DATA
+# CHECK FILES AND LOAD
 # ==========================================
 required_files = [
     (DATA_PATH, "Dataset file hydra_period71.csv not found."),
     (HYDRA_ARTIFACT_PATH, "HYDRA_ML_Models.pkl not found."),
-    (LOGO_PATH, "Logo file Group_Logo_A.png not found.")
+    (LOGO_PATH, "Group_Logo_A.png not found.")
 ]
 
 for path, message in required_files:
@@ -532,24 +535,18 @@ missing_columns = [
 if missing_columns:
 
     st.error(
-        f"Missing columns in sample dataset: {missing_columns}"
+        f"Missing columns in historical dataset: {missing_columns}"
     )
 
     st.stop()
 
 
-if len(df) < 6:
+if df.empty:
 
-    st.error(
-        "At least 6 records are required for historical analysis."
-    )
-
+    st.error("Historical dataset is empty.")
     st.stop()
 
 
-# ==========================================
-# CHECK ML ARTIFACTS
-# ==========================================
 required_artifacts = [
     "model_A",
     "model_B",
@@ -574,11 +571,6 @@ if missing_artifacts:
     )
 
     st.stop()
-
-
-prediction_strategy = hydra_artifacts[
-    "prediction_strategy"
-]
 
 
 # ==========================================
@@ -707,13 +699,12 @@ st.markdown(
 
 system_cols = st.columns(4)
 
-
 if live_available:
 
     pump_value = latest_live["Pump Status"]
 
     pump_text = (
-        "ON" if int(pump_value) == 1 else "OFF"
+        "ON" if pump_value == 1 else "OFF"
     ) if pd.notna(pump_value) else "No Data"
 
     system_status = [
@@ -729,7 +720,7 @@ else:
         ("☁️ Cloud Connection", "Not Connected"),
         ("📡 Sensor Connection", "Awaiting Data"),
         ("🚰 Pump Status", "Awaiting Data"),
-        ("📊 Data Source", "Sample Dataset")
+        ("📊 Data Source", "Historical Dataset")
     ]
 
 
@@ -750,7 +741,7 @@ for column, (label, value) in zip(
 
 
 st.caption(
-    "Connection status is based on whether ThingSpeak live feed records can be retrieved."
+    "Connection status is based on the availability of ThingSpeak live feed records."
 )
 
 
@@ -924,7 +915,6 @@ if live_available:
         "(Malaysia Time)"
     )
 
-
 else:
 
     with col1:
@@ -940,12 +930,7 @@ else:
         st.metric("🌡️ Water Temperature", f"{latest_temp:.2f} °C")
 
     st.caption(
-        f"Sample dataset reading: {latest_time}"
-    )
-
-    st.caption(
-        "Live sensor values are unavailable. "
-        "Values shown come from the historical sample dataset."
+        f"Historical dataset reading: {latest_time}"
     )
 
 
@@ -960,7 +945,7 @@ if live_available:
     with extra_col1:
 
         pump_display = (
-            "ON" if int(pump_value) == 1 else "OFF"
+            "ON" if pump_value == 1 else "OFF"
         ) if pd.notna(pump_value) else "No Data"
 
         st.metric(
@@ -971,7 +956,7 @@ if live_available:
     with extra_col2:
 
         led_display = (
-            "ON" if int(led_value) == 1 else "OFF"
+            "ON" if led_value == 1 else "OFF"
         ) if pd.notna(led_value) else "No Data"
 
         st.metric(
@@ -1067,11 +1052,6 @@ if live_available:
         hide_index=True
     )
 
-    st.caption(
-        "Live history contains the latest records retrieved from ThingSpeak. "
-        "The feed refreshes when the page reruns or Refresh Live Data is selected."
-    )
-
 
 # ==========================================
 # DATASET INFORMATION
@@ -1086,38 +1066,105 @@ st.markdown(
 )
 
 
-data_col1, data_col2, data_col3 = st.columns(3)
+# LIVE DATASET
+st.markdown("#### ☁️ Live ThingSpeak Dataset")
 
-with data_col1:
+if live_available:
+
+    live_records = len(live_df)
+
+    latest_live_time = live_df["Timestamp"].max()
+    first_live_time = live_df["Timestamp"].min()
+
+    live_parameters = [
+        "Water pH",
+        "TDS (ppm)",
+        "Water Temperature (°C)",
+        "Water Level (cm)",
+        "Pump Status",
+        "LED Status",
+        "RSSI (dBm)"
+    ]
+
+    live_col1, live_col2, live_col3 = st.columns(3)
+
+    with live_col1:
+        st.metric(
+            "Live Records Retrieved",
+            f"{live_records:,}"
+        )
+
+    with live_col2:
+        st.metric(
+            "Monitoring Parameters",
+            len(live_parameters)
+        )
+
+    with live_col3:
+        st.metric(
+            "Latest Reading",
+            latest_live_time.strftime("%d %b %Y, %H:%M")
+        )
+
+    st.caption(
+        f"Data period: "
+        f"{first_live_time.strftime('%d %b %Y, %H:%M')} "
+        f"to "
+        f"{latest_live_time.strftime('%d %b %Y, %H:%M')}"
+    )
+
+    st.dataframe(
+        live_df.tail(5).sort_values(
+            "Timestamp",
+            ascending=False
+        ).reset_index(drop=True),
+        width="stretch",
+        hide_index=True
+    )
+
+else:
+
+    st.warning(
+        "Live ThingSpeak dataset is unavailable."
+    )
+
+
+# HISTORICAL DATASET
+st.markdown("---")
+
+st.markdown("#### 📁 Historical Dataset")
+
+historical_col1, historical_col2, historical_col3 = st.columns(3)
+
+with historical_col1:
     st.metric(
         "Total Records",
         f"{len(df):,}"
     )
 
-with data_col2:
+with historical_col2:
     st.metric(
         "Historical Parameters",
-        "3"
+        3
     )
 
-with data_col3:
+with historical_col3:
     st.metric(
         "Latest Reading",
-        latest_time.strftime("%d %b %Y, %H:%M")
+        latest_time.strftime("%d %b %Y")
     )
 
+st.caption(
+    "Source: hydra_period71.csv. "
+    "This dataset is used separately for historical trend analysis."
+)
 
-st.markdown("#### Dataset Preview")
+st.markdown("##### Historical Dataset Preview")
 
 st.dataframe(
     df.tail(5).reset_index(drop=True),
     width="stretch",
     hide_index=True
-)
-
-st.caption(
-    "This historical sample dataset is used for trend analysis. "
-    "The ThingSpeak dataset used for the new ML experiments is stored separately."
 )
 
 
@@ -1128,7 +1175,7 @@ st.markdown("---")
 
 st.markdown(
     '<div class="section-title">'
-    '📈 Historical Water Quality Trend Analysis'
+    '📈 Historical Trend Analysis'
     '</div>',
     unsafe_allow_html=True
 )
@@ -1149,15 +1196,12 @@ def analyse_trend(data, column, tolerance):
     difference = latest - starting
 
     if abs(difference) <= tolerance:
-
         direction = "Relatively Stable"
 
     elif difference > 0:
-
         direction = "Increasing"
 
     else:
-
         direction = "Decreasing"
 
     return {
@@ -1208,19 +1252,10 @@ stable_count = sum(
 )
 
 
-if stable_count == 3:
-
-    st.info(
-        "All three parameters show relatively stable trends "
-        "within the selected observation period."
-    )
-
-else:
-
-    st.info(
-        f"{stable_count} out of 3 parameters show relatively stable trends "
-        "within the selected observation period."
-    )
+st.info(
+    f"{stable_count} out of 3 parameters show relatively stable trends "
+    "within the selected observation period."
+)
 
 
 def create_history_chart(
@@ -1334,13 +1369,13 @@ show_trend_details(
 
 
 st.caption(
-    "Trend descriptions are based on the latest 60 records. "
-    "They describe changes over time and do not determine water safety."
+    "Trend descriptions are based on the latest 60 records "
+    "in the historical dataset."
 )
 
 
 # ==========================================
-# HYDRA ML PREDICTION
+# ML PREDICTION
 # ==========================================
 st.markdown("---")
 
@@ -1352,16 +1387,11 @@ st.markdown(
 )
 
 st.write(
-    "The system provides a five-minute-ahead forecast for "
-    "water pH, TDS, water temperature and water level "
-    "using the selected prediction strategy evaluated "
-    "during the HYDRA ML experiments."
+    "Five-minute-ahead reference forecasts for water pH, TDS, "
+    "water temperature and water level."
 )
 
 
-# ==========================================
-# PREDICTION AVAILABILITY
-# ==========================================
 prediction_columns = [
     "Water pH",
     "TDS (ppm)",
@@ -1374,21 +1404,18 @@ if not live_available:
 
     st.warning(
         "Live ThingSpeak data is unavailable. "
-        "The prediction module requires live sensor readings "
-        "and will not use the historical sample dataset as ML input."
+        "The prediction module requires live sensor readings."
     )
 
 elif latest_live[prediction_columns].isna().any():
 
     st.warning(
-        "Some live sensor readings are missing. "
-        "A complete set of four sensor readings is required "
-        "to generate the four-parameter forecast."
+        "Some sensor readings are missing. "
+        "A complete set of four readings is required."
     )
 
 else:
 
-    # Current live sensor values
     current_values = {
         "Water_pH": float(latest_live["Water pH"]),
         "TDS_ppm": float(latest_live["TDS (ppm)"]),
@@ -1400,19 +1427,8 @@ else:
         )
     }
 
-
-    # ==========================================
-    # PERSISTENCE FORECAST
-    # ==========================================
-    # Persistence uses the latest measured value
-    # as the estimated value five minutes ahead.
-
-    predicted_values = {}
-
-    for parameter, current_value in current_values.items():
-
-        predicted_values[parameter] = current_value
-
+    # Persistence Baseline
+    predicted_values = current_values.copy()
 
     prediction_time = (
         latest_live["Timestamp"]
@@ -1420,15 +1436,12 @@ else:
     )
 
 
-    # ==========================================
-    # PREDICTION DISPLAY
-    # ==========================================
+    # PREDICTION METRICS
     st.markdown(
         "#### Predicted Values (5 Minutes Ahead)"
     )
 
     pred_col1, pred_col2, pred_col3, pred_col4 = st.columns(4)
-
 
     prediction_display = [
         (
@@ -1466,7 +1479,6 @@ else:
         with column:
 
             predicted = predicted_values[key]
-
             current = current_values[key]
 
             st.metric(
@@ -1483,9 +1495,7 @@ else:
     )
 
 
-    # ==========================================
     # PREDICTION INSIGHTS
-    # ==========================================
     st.markdown("#### 💡 Prediction Insights")
 
 
@@ -1565,9 +1575,7 @@ else:
     )
 
 
-    # ==========================================
     # FORECAST VISUALIZATION
-    # ==========================================
     st.markdown("---")
 
     st.markdown(
@@ -1604,13 +1612,11 @@ else:
             )
         )
 
-
         last_time = chart_data["Timestamp"].iloc[-1]
 
         forecast_time = (
             last_time + pd.Timedelta(minutes=5)
         )
-
 
         fig.add_trace(
             go.Scatter(
@@ -1628,7 +1634,6 @@ else:
                 )
             )
         )
-
 
         fig.add_trace(
             go.Scatter(
@@ -1651,7 +1656,6 @@ else:
             )
         )
 
-
         return apply_chart_theme(
             fig,
             title,
@@ -1663,7 +1667,7 @@ else:
     forecast_parameters = [
         (
             "Water pH",
-            "Water pH",
+            "Water pH Forecast",
             "Water_pH",
             "#A78BFA",
             ""
@@ -1712,9 +1716,7 @@ else:
         )
 
 
-    # ==========================================
-    # PREDICTION METHOD INFORMATION
-    # ==========================================
+    # PREDICTION METHOD
     st.markdown("#### Prediction Method")
 
     st.write(
@@ -1737,8 +1739,8 @@ else:
     st.caption(
         "The Persistence Baseline uses the latest measured value "
         "as the forecast for the next five minutes. "
-        "This strategy achieved the lowest test MAE among the "
-        "evaluated methods in the current experiment."
+        "It achieved the lowest test MAE among the evaluated "
+        "strategies in the current experiment."
     )
 
 
@@ -1754,7 +1756,6 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-
 st.markdown("""
 - **Experiment Algorithms:** Linear Regression (Model A and Model B)
 - **Selected Forecast Strategy:** Persistence Baseline
@@ -1765,7 +1766,6 @@ st.markdown("""
 - **Model Storage:** HYDRA_ML_Models.pkl
 - **Live Data Source:** ThingSpeak
 """)
-
 
 with st.expander(
     "View Model Experiment Information",
@@ -1797,10 +1797,10 @@ with st.expander(
 
 
 st.warning(
-    "The selected Persistence Baseline is a short-term reference forecast, "
-    "not an independently learned AI prediction. Its performance is based "
-    "on the current experimental test dataset and should be validated "
-    "continuously using additional real hydroponic sensor data."
+    "The Persistence Baseline is a short-term reference forecast, "
+    "not an independently learned AI prediction. Its performance "
+    "is based on the current experimental test dataset and should "
+    "be validated continuously using additional real sensor data."
 )
 
 
