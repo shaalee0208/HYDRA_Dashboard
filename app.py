@@ -7,15 +7,7 @@ import requests
 
 from pathlib import Path
 from PIL import Image
-
-
-# ==========================================
-# FILE PATHS
-# ==========================================
-BASE_DIR = Path(__file__).parent
-
-HYDRA_ARTIFACT_PATH = BASE_DIR / "HYDRA_ML_Models.pkl"
-LOGO_PATH = BASE_DIR / "Group_Logo_A.png"
+from streamlit_autorefresh import st_autorefresh
 
 
 # ==========================================
@@ -26,6 +18,26 @@ st.set_page_config(
     page_icon="💧",
     layout="wide"
 )
+
+
+# ==========================================
+# AUTO REFRESH
+# ==========================================
+# Refresh dashboard every 30 seconds
+st_autorefresh(
+    interval=30_000,
+    limit=None,
+    key="hydra_auto_refresh"
+)
+
+
+# ==========================================
+# FILE PATHS
+# ==========================================
+BASE_DIR = Path(__file__).parent
+
+HYDRA_ARTIFACT_PATH = BASE_DIR / "HYDRA_ML_Models.pkl"
+LOGO_PATH = BASE_DIR / "Group_Logo_A.png"
 
 
 # ==========================================
@@ -113,7 +125,7 @@ def apply_chart_theme(fig, title, x_title, y_title, height=350):
 
 
 # ==========================================
-# LOAD LOGO AND ML ARTIFACTS
+# LOAD PROJECT FILES
 # ==========================================
 @st.cache_data
 def load_logo():
@@ -135,24 +147,18 @@ def load_hydra_artifacts():
 
 
 if not LOGO_PATH.exists():
-
     st.error("Group_Logo_A.png not found.")
     st.stop()
 
-
 if not HYDRA_ARTIFACT_PATH.exists():
-
     st.error("HYDRA_ML_Models.pkl not found.")
     st.stop()
 
-
 try:
-
     logo_image = load_logo()
     hydra_artifacts = load_hydra_artifacts()
 
 except Exception as error:
-
     st.error(f"Unable to load project files: {error}")
     st.stop()
 
@@ -178,11 +184,7 @@ missing_artifacts = [
 ]
 
 if missing_artifacts:
-
-    st.error(
-        f"Missing ML artifacts: {missing_artifacts}"
-    )
-
+    st.error(f"Missing ML artifacts: {missing_artifacts}")
     st.stop()
 
 
@@ -192,7 +194,6 @@ if missing_artifacts:
 def get_thingspeak_credentials():
 
     try:
-
         config = st.secrets["thingspeak"]
 
         channel_id = str(
@@ -206,12 +207,11 @@ def get_thingspeak_credentials():
         return channel_id, read_api_key
 
     except Exception:
-
         return "", ""
 
 
 # ==========================================
-# THINGSPEAK DATA
+# LOAD THINGSPEAK DATA
 # ==========================================
 @st.cache_data(ttl=30, show_spinner=False)
 def load_thingspeak_data(
@@ -241,7 +241,6 @@ def load_thingspeak_data(
     response.raise_for_status()
 
     payload = response.json()
-
     feeds = payload.get("feeds", [])
 
     if not feeds:
@@ -260,16 +259,11 @@ def load_thingspeak_data(
         "field7": "RSSI (dBm)"
     }
 
-    live = live.rename(
-        columns=field_mapping
-    )
+    live = live.rename(columns=field_mapping)
 
-    expected_columns = list(
-        field_mapping.values()
-    )
+    expected_columns = list(field_mapping.values())
 
     for column in expected_columns:
-
         if column not in live.columns:
             live[column] = pd.NA
 
@@ -281,27 +275,26 @@ def load_thingspeak_data(
         utc=True
     )
 
-    live = live.dropna(
-        subset=["Timestamp"]
+    live = live.dropna(subset=["Timestamp"])
+
+    live["Timestamp"] = live["Timestamp"].dt.tz_convert(
+        "Asia/Kuala_Lumpur"
     )
 
-    live["Timestamp"] = live[
-        "Timestamp"
-    ].dt.tz_convert("Asia/Kuala_Lumpur")
-
     for column in expected_columns[1:]:
-
         live[column] = pd.to_numeric(
             live[column],
             errors="coerce"
         )
 
-    live = live.sort_values(
-        "Timestamp"
-    ).drop_duplicates(
-        subset=["Timestamp"],
-        keep="last"
-    ).reset_index(drop=True)
+    live = (
+        live.sort_values("Timestamp")
+        .drop_duplicates(
+            subset=["Timestamp"],
+            keep="last"
+        )
+        .reset_index(drop=True)
+    )
 
     return live
 
@@ -531,14 +524,9 @@ header_col1, header_col2 = st.columns(
 )
 
 with header_col1:
-
-    st.image(
-        logo_image,
-        width=110
-    )
+    st.image(logo_image, width=110)
 
 with header_col2:
-
     st.markdown(
         '<div class="hydra-title">HYDRA</div>',
         unsafe_allow_html=True
@@ -557,20 +545,12 @@ with header_col2:
 # ==========================================
 channel_id, read_api_key = get_thingspeak_credentials()
 
-st.markdown("#### ☁️ ThingSpeak Live Connection")
-
-refresh_col, connection_col = st.columns(
-    [0.22, 0.78]
-)
+refresh_col, connection_col = st.columns([0.22, 0.78])
 
 with refresh_col:
-
-    if st.button(
-        "🔄 Refresh Live Data",
-        width="stretch"
-    ):
-
+    if st.button("🔄 Refresh Live Data", width="stretch"):
         load_thingspeak_data.clear()
+        st.rerun()
 
 
 try:
@@ -588,23 +568,20 @@ try:
         live_error = None
 
     else:
-
         live_df = pd.DataFrame()
         live_error = None
 
 except Exception as error:
-
     live_df = pd.DataFrame()
     live_error = str(error)
 
 
 live_available = not live_df.empty
 
-latest_live = (
-    live_df.iloc[-1]
-    if live_available
-    else None
-)
+if live_available:
+    latest_live = live_df.iloc[-1]
+else:
+    latest_live = None
 
 
 with connection_col:
@@ -616,6 +593,10 @@ with connection_col:
             f"{len(live_df):,} records retrieved | "
             f"Latest update: "
             f"{latest_live['Timestamp'].strftime('%d %b %Y, %H:%M:%S')}"
+        )
+
+        st.caption(
+            "Automatic dashboard refresh: every 30 seconds."
         )
 
     elif not channel_id:
@@ -673,10 +654,7 @@ system_status = [
     ("📊 Data Source", "ThingSpeak")
 ]
 
-for column, (label, value) in zip(
-    system_cols,
-    system_status
-):
+for column, (label, value) in zip(system_cols, system_status):
 
     with column:
 
@@ -733,9 +711,7 @@ alert_parameters = [
 
 alert_col1, alert_col2 = st.columns(2)
 
-for index, (icon, name, description, status) in enumerate(
-    alert_parameters
-):
+for index, (icon, name, description, status) in enumerate(alert_parameters):
 
     target = alert_col1 if index % 2 == 0 else alert_col2
 
@@ -751,12 +727,10 @@ for index, (icon, name, description, status) in enumerate(
             unsafe_allow_html=True
         )
 
-
 st.info(
     "Alert thresholds are pending confirmation from the hydroponic system design. "
     "No normal, warning or critical classification is being applied yet."
 )
-
 
 with st.expander("📋 Alert History", expanded=False):
 
@@ -830,7 +804,6 @@ for col, label, value, unit in zip(
         )
 
         st.metric(label, display)
-
 
 st.caption(
     f"Latest live reading: "
@@ -969,26 +942,22 @@ monitoring_parameters = [
 dataset_col1, dataset_col2, dataset_col3 = st.columns(3)
 
 with dataset_col1:
-
     st.metric(
         "Total Records Retrieved",
         f"{total_records:,}"
     )
 
 with dataset_col2:
-
     st.metric(
         "Monitoring Parameters",
         len(monitoring_parameters)
     )
 
 with dataset_col3:
-
     st.metric(
         "Latest Reading",
         latest_reading.strftime("%d %b %Y")
     )
-
 
 st.caption(
     f"Data period: "
@@ -1002,7 +971,6 @@ st.caption(
     "Source: ThingSpeak Channel. "
     "The dashboard retrieves up to 8,000 records per request."
 )
-
 
 with st.expander("View Dataset Preview", expanded=False):
 
@@ -1031,7 +999,6 @@ st.markdown(
 st.write(
     "Historical trends are generated directly from the ThingSpeak dataset."
 )
-
 
 trend_parameters = {
     "Water pH": {
@@ -1074,10 +1041,8 @@ def analyse_trend(data, column, tolerance):
 
     if abs(difference) <= tolerance:
         direction = "Relatively Stable"
-
     elif difference > 0:
         direction = "Increasing"
-
     else:
         direction = "Decreasing"
 
@@ -1097,11 +1062,7 @@ def show_trend_chart(data, parameter, settings):
     )
 
     if chart_data.empty:
-
-        st.info(
-            f"No data available for {parameter}."
-        )
-
+        st.info(f"No data available for {parameter}.")
         return
 
     fig = go.Figure()
@@ -1161,7 +1122,6 @@ for parameter, settings in trend_parameters.items():
         settings
     )
 
-
 st.caption(
     "Trend descriptions are based on available ThingSpeak records. "
     "They describe changes over time and do not determine water safety."
@@ -1185,14 +1145,12 @@ st.write(
     "water temperature and water level."
 )
 
-
 prediction_columns = [
     "Water pH",
     "TDS (ppm)",
     "Water Temperature (°C)",
     "Water Level (cm)"
 ]
-
 
 if latest_live[prediction_columns].isna().any():
 
@@ -1214,7 +1172,7 @@ else:
         )
     }
 
-    # Persistence Baseline
+    # Persistence baseline
     predicted_values = current_values.copy()
 
     prediction_time = (
@@ -1222,8 +1180,6 @@ else:
         + pd.Timedelta(minutes=5)
     )
 
-
-    # PREDICTION METRICS
     st.markdown(
         "#### Predicted Values (5 Minutes Ahead)"
     )
@@ -1252,7 +1208,6 @@ else:
                 delta=f"{predicted - current:+.2f}{unit}"
             )
 
-
     st.caption(
         f"Forecast timestamp: "
         f"{prediction_time.strftime('%d %b %Y, %H:%M:%S')} "
@@ -1260,9 +1215,10 @@ else:
     )
 
 
+    # ======================================
     # PREDICTION INSIGHTS
+    # ======================================
     st.markdown("#### 💡 Prediction Insights")
-
 
     def prediction_insight(
         name,
@@ -1275,22 +1231,15 @@ else:
         difference = predicted - current
 
         if abs(difference) <= tolerance:
-
             message = (
                 f"{name} is predicted to remain relatively stable."
             )
 
         elif difference > 0:
-
-            message = (
-                f"{name} is predicted to increase."
-            )
+            message = f"{name} is predicted to increase."
 
         else:
-
-            message = (
-                f"{name} is predicted to decrease."
-            )
+            message = f"{name} is predicted to decrease."
 
         return (
             f"**{name}:** {message} "
@@ -1340,7 +1289,9 @@ else:
     )
 
 
+    # ======================================
     # FORECAST CHARTS
+    # ======================================
     st.markdown("---")
 
     st.markdown(
@@ -1415,9 +1366,7 @@ else:
                     f"{predicted_value:.2f}{unit}"
                 ],
                 textposition="top center",
-                textfont=dict(
-                    color="#F59E0B"
-                )
+                textfont=dict(color="#F59E0B")
             )
         )
 
@@ -1463,7 +1412,6 @@ else:
         )
     ]
 
-
     for column, title, key, color, unit in forecast_parameters:
 
         forecast_fig = create_forecast_chart(
@@ -1481,20 +1429,14 @@ else:
         )
 
 
+    # ======================================
     # PREDICTION METHOD
+    # ======================================
     st.markdown("#### Prediction Method")
 
-    st.write(
-        "**Selected Strategy:** Persistence Baseline"
-    )
-
-    st.write(
-        "**Prediction Horizon:** 5 minutes ahead"
-    )
-
-    st.write(
-        "**Input Source:** ThingSpeak live sensor readings"
-    )
+    st.write("**Selected Strategy:** Persistence Baseline")
+    st.write("**Prediction Horizon:** 5 minutes ahead")
+    st.write("**Input Source:** ThingSpeak live sensor readings")
 
     st.write(
         "**Prediction Parameters:** Water pH, TDS, "
@@ -1559,7 +1501,6 @@ with st.expander(
         "artifact file for experimental comparison. They are not "
         "used as the primary forecast strategy."
     )
-
 
 st.warning(
     "The Persistence Baseline is a short-term reference forecast, "
